@@ -1,5 +1,5 @@
 [build-system]
-requires = ["scikit-build-core", "mpi4py>=4"]
+requires = ["scikit-build-core", "pybind11>=2.13.1", "mpi4py>=4"]
 build-backend = "scikit_build_core.build"
 # set the necessary CMake build options
 [tool.scikit-build]
