@@ -147,6 +147,8 @@ The same applies to MPI: if MPI is found during the installation, the Python bin
 Therefore, `mpi4py>=4` is always installed as a dependency (and used for building the bindings), even if no MPI is available.
 When installing with `--no-build-isolation`, `mpi4py>=4` must already be installed in the used Python environment if MPI is found,
 otherwise, disable MPI support via `pip install . -C cmake.define.HWS_ENABLE_MPI_SUPPORT=OFF`.
+If the `fmt` library is not installed, it is downloaded from GitHub during the installation, i.e., an internet connection is required
+(e.g., run `pip install` on a login node instead of a compute node).
 
 ## Available samples
 
