@@ -18,6 +18,9 @@ authors:
     email: Alexander.Van-Craen@ipvs.uni-stuttgart.de
     affiliation: University of Stuttgart
     orcid: 'https://orcid.org/0000-0002-3336-7226'
+  - given-names: Tim
+    family-names: Thüring
+    affiliation: University of Stuttgart
   - given-names: Dirk
     family-names: Pflüger
     email: Dirk.Pflueger@ipvs.uni-stuttgart.de
@@ -25,5 +28,5 @@ authors:
     affiliation: University of Stuttgart
 repository-code: 'https://github.com/SC-SGS/hardware_sampling'
 license: MIT
-version: v1.1.1
-date-released: '2025-04-29'
+version: v1.2.0
+date-released: '2026-12-01'
