@@ -143,6 +143,10 @@ pip install hardware-sampling
 
 This pip install behaves **as if** no additional CMake options were provided.
 This means that only the hardware is supported for which the respective vendor libraries was available at the point of the `pip install hardware-sampling` invocation.
+The same applies to MPI: if MPI is found during the installation, the Python bindings are built with MPI support.
+Therefore, `mpi4py>=4` is always installed as a dependency (and used for building the bindings), even if no MPI is available.
+When installing with `--no-build-isolation`, `mpi4py>=4` must already be installed in the used Python environment if MPI is found,
+otherwise, disable MPI support via `pip install . -C cmake.define.HWS_ENABLE_MPI_SUPPORT=OFF`.
 
 ## Available samples
 
