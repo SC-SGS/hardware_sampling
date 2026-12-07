@@ -9,8 +9,11 @@
 
 #include "hws/utility.hpp"  // hws::detail::to_lower_case
 
-#include "fmt/format.h"         // fmt::format
-#include "rocm_smi/rocm_smi.h"  // ROCm SMI runtime functions
+#include "fmt/format.h"  // fmt::format
+
+#if defined(HWS_FOR_AMD_GPUS_VIA_ROCM_SMI)
+    #include "rocm_smi/rocm_smi.h"  // ROCm SMI runtime functions
+#endif
 
 #include "hip/hip_runtime_api.h"  // hipGetDeviceCount, hipDeviceGetPCIBusId, hipGetErrorString
 
@@ -26,6 +29,8 @@
 #endif
 
 namespace hws::detail {
+
+#if defined(HWS_FOR_AMD_GPUS_VIA_ROCM_SMI)
 
 std::string performance_level_to_string(const rsmi_dev_perf_level_t perf_level) {
     switch (perf_level) {
@@ -52,6 +57,8 @@ std::string performance_level_to_string(const rsmi_dev_perf_level_t perf_level) 
             return "unknown";
     }
 }
+
+#endif
 
 std::string amd_device_pci_bus_id(const int local_index) {
     // always check for errors (regardless of HWS_ERROR_CHECKS_ENABLED), since the PCI bus ID is used to select the device to sample
