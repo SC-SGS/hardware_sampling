@@ -1,7 +1,7 @@
 <map id="include/hws/gpu_intel/level_zero_device_handle.hpp" name="include/hws/gpu_intel/level_zero_device_handle.hpp">
-<area shape="rect" id="Node000001" title="Defines a pImpl class for a Level Zero device handle." alt="" coords="85,5,308,45"/>
-<area shape="rect" id="Node000002" href="$gpu__intel_2hardware__sampler_8hpp.html" title="Defines a hardware sampler for Intel GPUs using Intel&#39;s Level Zero." alt="" coords="5,101,180,141"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="167,57,115,103,112,99,163,53"/>
-<area shape="rect" id="Node000003" href="$level__zero__device__handle__impl_8hpp.html" title="Implements a pImpl class for a Level Zero device handle." alt="" coords="205,93,399,148"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="230,52,274,91,271,95,226,56"/>
+<area shape="rect" id="Node000001" title="Defines a pImpl class for a Level Zero device handle." alt="" coords="85,5,307,50"/>
+<area shape="rect" id="Node000002" href="$gpu__intel_2hardware__sampler_8hpp.html" title="Defines a hardware sampler for Intel GPUs using Intel&#39;s Level Zero." alt="" coords="5,106,179,151"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="165,60,116,108,113,104,160,62"/>
+<area shape="rect" id="Node000003" href="$level__zero__device__handle__impl_8hpp.html" title="Implements a pImpl class for a Level Zero device handle." alt="" coords="203,98,397,160"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="230,58,271,98,266,97,229,63"/>
 </map>

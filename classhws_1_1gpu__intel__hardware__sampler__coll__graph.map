@@ -1,17 +1,17 @@
 <map id="hws::gpu_intel_hardware_sampler" name="hws::gpu_intel_hardware_sampler">
-<area shape="rect" id="Node000001" title="A hardware sampler for Intel GPUs." alt="" coords="419,183,603,223"/>
-<area shape="rect" id="Node000002" href="$classhws_1_1hardware__sampler.html" title="The base class for all specialized hardware samplers." alt="" coords="22,5,199,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="214,22,305,39,352,55,396,76,429,99,458,128,499,182,495,185,454,132,426,104,393,80,350,60,304,45,213,27"/>
-<area shape="rect" id="Node000003" href="$classhws_1_1detail_1_1level__zero__device__handle.html" title="PImpl class to hide the ze_driver_handle_t and ze_device_handle_t handles from the public interface (..." alt="" coords="31,55,190,95"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="204,87,298,107,396,137,441,158,480,181,478,185,438,163,394,142,296,112,203,92"/>
-<area shape="rect" id="Node000004" href="$classhws_1_1level__zero__general__samples.html" title="Wrapper class for all general Level Zero hardware samples." alt="" coords="21,119,200,159"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="214,152,395,181,419,185,418,190,394,186,214,157"/>
-<area shape="rect" id="Node000005" href="$classhws_1_1level__zero__clock__samples.html" title="Wrapper class for all clock related Level Zero hardware samples." alt="" coords="29,183,193,223"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="206,201,418,201,418,206,206,206"/>
-<area shape="rect" id="Node000006" href="$classhws_1_1level__zero__power__samples.html" title="Wrapper class for all power related Level Zero hardware samples." alt="" coords="25,247,196,287"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="209,250,394,221,418,217,419,222,395,226,210,255"/>
-<area shape="rect" id="Node000007" href="$classhws_1_1level__zero__memory__samples.html" title="Wrapper class for all memory related Level Zero hardware samples." alt="" coords="18,311,203,351"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="216,313,304,294,394,266,439,245,479,221,481,226,442,249,396,271,305,299,217,318"/>
-<area shape="rect" id="Node000008" href="$classhws_1_1level__zero__temperature__samples.html" title="Wrapper class for all temperature related Level Zero hardware samples." alt="" coords="5,375,216,415"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="229,383,313,363,354,348,393,329,426,305,454,276,495,222,499,225,458,280,429,309,396,334,356,353,314,369,230,388"/>
+<area shape="rect" id="Node000001" title="A hardware sampler for Intel GPUs." alt="" coords="422,196,605,240"/>
+<area shape="rect" id="Node000002" href="$classhws_1_1hardware__sampler.html" title="The base class for all specialized hardware samplers." alt="" coords="22,5,199,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="213,13,260,16,308,24,355,37,399,58,436,88,466,125,489,162,505,196,500,194,485,165,462,128,432,92,396,63,353,42,306,29,259,21,215,17"/>
+<area shape="rect" id="Node000003" href="$classhws_1_1detail_1_1level__zero__device__handle.html" title="PImpl class to hide the ze_driver_handle_t and ze_device_handle_t handles from the public interface (..." alt="" coords="32,57,189,102"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="204,83,300,99,350,112,399,130,449,160,491,195,486,195,446,164,397,135,349,117,299,104,205,88"/>
+<area shape="rect" id="Node000004" href="$classhws_1_1level__zero__general__samples.html" title="Wrapper class for all general Level Zero hardware samples." alt="" coords="21,126,200,171"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="214,157,305,168,398,185,434,194,429,195,397,190,304,174,216,162"/>
+<area shape="rect" id="Node000005" href="$classhws_1_1level__zero__clock__samples.html" title="Wrapper class for all clock related Level Zero hardware samples." alt="" coords="29,196,192,240"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="207,215,423,216,419,220,208,220"/>
+<area shape="rect" id="Node000006" href="$classhws_1_1level__zero__power__samples.html" title="Wrapper class for all power related Level Zero hardware samples." alt="" coords="26,265,195,310"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="210,274,301,262,397,246,433,240,428,242,398,251,302,267,211,279"/>
+<area shape="rect" id="Node000007" href="$classhws_1_1level__zero__memory__samples.html" title="Wrapper class for all memory related Level Zero hardware samples." alt="" coords="18,334,203,379"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="217,346,307,329,353,317,397,300,446,271,486,242,491,239,449,276,399,305,354,322,308,335,219,351"/>
+<area shape="rect" id="Node000008" href="$classhws_1_1level__zero__temperature__samples.html" title="Wrapper class for all temperature related Level Zero hardware samples." alt="" coords="5,404,216,448"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="231,422,273,416,316,407,357,392,396,373,432,343,462,307,484,270,500,242,504,239,489,273,466,310,436,347,399,377,360,397,317,412,274,421,231,427"/>
 </map>

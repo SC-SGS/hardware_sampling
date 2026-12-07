@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['cpus_20and_20gpus_0',['hws - Hardware Sampling for CPUs and GPUs',['../index.html',1,'']]]
+  ['building_20hws_0',['Building hws',['../index.html#autotoc_md3',1,'']]]
 ];

@@ -1,5 +1,7 @@
 <map id="hws::detail::is_vector&lt; std::vector&lt; T &gt; &gt;" name="hws::detail::is_vector&lt; std::vector&lt; T &gt; &gt;">
-<area shape="rect" id="Node000001" title="The case if the type T is a std::vector." alt="" coords="5,79,165,119"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="29,5,141,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="88,44,88,79,83,79,83,44"/>
+<area shape="rect" id="Node000001" title="The case if the type T is a std::vector." alt="" coords="54,81,213,126"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,5,123,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="86,43,118,80,112,81,84,48"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="147,5,258,33"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="184,44,153,82,150,78,179,46"/>
 </map>
