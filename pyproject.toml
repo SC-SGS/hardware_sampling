@@ -14,7 +14,7 @@ cmake.args = [
 sdist.exclude = ["build*/", "dist/", "docs/html/", ".github", "examples", "install", ".clang*", ".clion*", ".gitignore"]
 # project specific metadata
 [project]
-name = "hardware_sampling"
+name = "hws-sampler"
 version = "1.2.0"
 description = "hws - Hardware Sampling for GPUs and CPUs (e.g., clock frequencies, memory consumption, temperatures, or energy draw)"
 readme = "README.md"

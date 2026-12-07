@@ -6,7 +6,10 @@ on:
   # publishing a GitHub release uploads the sdist to PyPI
   release:
     types: [published]
-  # manual runs upload the sdist to TestPyPI
+  # pushes to develop and manual runs upload the sdist to TestPyPI
+  # (a manual run can only be started once this file is on the default branch, a push trigger works from develop already)
+  push:
+    branches: [develop]
   workflow_dispatch:
 
 jobs:
@@ -53,12 +56,12 @@ jobs:
           python -c "import HardwareSampling as hws; print(hws.__version__)"
 
   publish-testpypi:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name != 'release'
     needs: test-sdist
     runs-on: ubuntu-latest
     environment:
       name: testpypi
-      url: https://test.pypi.org/p/hardware-sampling
+      url: https://test.pypi.org/p/hws-sampler
     permissions:
       id-token: write
     steps:
@@ -69,6 +72,8 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           repository-url: https://test.pypi.org/legacy/
+          # TestPyPI rejects a file that was uploaded already, do not fail if the version did not change
+          skip-existing: true
 
   publish-pypi:
     if: github.event_name == 'release'
@@ -76,7 +81,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/hardware-sampling
+      url: https://pypi.org/p/hws-sampler
     permissions:
       id-token: write
     steps:
