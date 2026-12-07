@@ -11,7 +11,9 @@
 
 #include "fmt/format.h"  // fmt::format
 
-#if defined(HWS_FOR_AMD_GPUS_VIA_ROCM_SMI)
+#if defined(HWS_FOR_AMD_GPUS_VIA_AMD_SMI)
+    #include "amd_smi/amdsmi.h"  // AMD SMI runtime functions
+#elif defined(HWS_FOR_AMD_GPUS_VIA_ROCM_SMI)
     #include "rocm_smi/rocm_smi.h"  // ROCm SMI runtime functions
 #endif
 
@@ -29,6 +31,36 @@
 #endif
 
 namespace hws::detail {
+
+#if defined(HWS_FOR_AMD_GPUS_VIA_AMD_SMI)
+
+std::string performance_level_to_string(const amdsmi_dev_perf_level_t perf_level) {
+    switch (perf_level) {
+        case AMDSMI_DEV_PERF_LEVEL_AUTO:
+            return "auto";
+        case AMDSMI_DEV_PERF_LEVEL_LOW:
+            return "low";
+        case AMDSMI_DEV_PERF_LEVEL_HIGH:
+            return "high";
+        case AMDSMI_DEV_PERF_LEVEL_MANUAL:
+            return "manual";
+        case AMDSMI_DEV_PERF_LEVEL_STABLE_STD:
+            return "stable_std";
+        case AMDSMI_DEV_PERF_LEVEL_STABLE_PEAK:
+            return "stable_peak";
+        case AMDSMI_DEV_PERF_LEVEL_STABLE_MIN_MCLK:
+            return "stable_min_mclk";
+        case AMDSMI_DEV_PERF_LEVEL_STABLE_MIN_SCLK:
+            return "stable_min_sclk";
+        case AMDSMI_DEV_PERF_LEVEL_DETERMINISM:
+            return "determinism";
+        case AMDSMI_DEV_PERF_LEVEL_UNKNOWN:
+        default:
+            return "unknown";
+    }
+}
+
+#endif
 
 #if defined(HWS_FOR_AMD_GPUS_VIA_ROCM_SMI)
 
