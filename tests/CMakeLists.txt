@@ -7,4 +7,5 @@
 ## one subdirectory per backend, mirroring the include/hws/<backend>/ and src/hws/<backend>/ layout; each
 ## subdirectory's CMakeLists.txt is responsible for only registering tests if its backend was actually compiled in
 add_subdirectory(cray_pm_counters)
+add_subdirectory(gpu_amd)
 add_subdirectory(intel_level_zero_init)
