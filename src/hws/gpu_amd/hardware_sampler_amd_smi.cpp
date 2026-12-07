@@ -46,6 +46,44 @@ namespace {
 constexpr std::uint32_t amd_smi_unsupported_activity = std::numeric_limits<std::uint16_t>::max();
 
 /**
+ * @brief Check whether the power value @p value reported by `amdsmi_get_power_info()` is supported.
+ * @details The values are taken from the GPU metrics table, which marks unsupported `uint16_t` fields with their maximum value;
+ *          the AMD SMI documentation additionally states that unsupported `amdsmi_power_info_t` members are set to `UINT32_MAX`.
+ * @param[in] value the power value to check
+ * @return `true` if @p value is a valid power value, otherwise `false` (`[[nodiscard]]`)
+ */
+[[nodiscard]] constexpr bool is_supported_power_value(const std::uint64_t value) noexcept {
+    return value != std::numeric_limits<std::uint16_t>::max() && value != std::numeric_limits<std::uint32_t>::max();
+}
+
+/**
+ * @brief Convert the AMD SMI power profile @p profile to a string.
+ * @param[in] profile the power profile
+ * @return the power profile as string (`[[nodiscard]]`)
+ */
+[[nodiscard]] std::string power_profile_to_string(const amdsmi_power_profile_preset_masks_t profile) {
+    switch (profile) {
+        case AMDSMI_PWR_PROF_PRST_CUSTOM_MASK:
+            return "CUSTOM";
+        case AMDSMI_PWR_PROF_PRST_VIDEO_MASK:
+            return "VIDEO";
+        case AMDSMI_PWR_PROF_PRST_POWER_SAVING_MASK:
+            return "POWER_SAVING";
+        case AMDSMI_PWR_PROF_PRST_COMPUTE_MASK:
+            return "COMPUTE";
+        case AMDSMI_PWR_PROF_PRST_VR_MASK:
+            return "VR";
+        case AMDSMI_PWR_PROF_PRST_3D_FULL_SCR_MASK:
+            return "3D_FULL_SCREEN";
+        case AMDSMI_PWR_PROF_PRST_BOOTUP_DEFAULT:
+            return "BOOTUP_DEFAULT";
+        case AMDSMI_PWR_PROF_PRST_INVALID:
+        default:
+            return "INVALID";
+    }
+}
+
+/**
  * @brief Throw a `std::runtime_error` containing the AMD SMI error string of @p errc for the AMD SMI function @p func_name.
  * @param[in] func_name the name of the failed AMD SMI function
  * @param[in] errc the error code returned by the AMD SMI function
@@ -204,6 +242,9 @@ void gpu_amd_hardware_sampler::sampling_loop() {
 
     this->add_time_point(std::chrono::steady_clock::now());
 
+    double initial_total_power_consumption{};  // initial total power consumption in J
+    bool use_current_socket_power{};           // whether the power usage is the current (or the average) socket power
+
     // retrieve initial general information
     if (this->sample_category_enabled(sample_category::general)) {
         // fixed information -> only retrieved once
@@ -309,6 +350,166 @@ void gpu_amd_hardware_sampler::sampling_loop() {
         }
     }
 
+    // retrieve initial power related information
+    if (this->sample_category_enabled(sample_category::power)) {
+        // the power caps are reported in µW
+        amdsmi_power_cap_info_t power_cap_info{};
+        if (amdsmi_get_power_cap_info(handle, std::uint32_t{ 0 }, &power_cap_info) == AMDSMI_STATUS_SUCCESS) {
+            power_samples_.power_enforced_limit_ = static_cast<decltype(power_samples_.power_enforced_limit_)::value_type>(power_cap_info.power_cap) / 1000'000.0;
+            // the default power cap is set to 0 if it couldn't be retrieved
+            if (power_cap_info.default_power_cap != 0) {
+                power_samples_.power_management_limit_ = static_cast<decltype(power_samples_.power_management_limit_)::value_type>(power_cap_info.default_power_cap) / 1000'000.0;
+            }
+        }
+
+        // the socket power is reported in W (in contrast to ROCm SMI's µW)
+        amdsmi_power_info_t power_info{};
+        if (amdsmi_get_power_info(handle, &power_info) == AMDSMI_STATUS_SUCCESS) {
+            if (is_supported_power_value(power_info.current_socket_power)) {
+                use_current_socket_power = true;
+                power_samples_.power_measurement_type_ = "current/instant";
+                // report power usage since the first sample
+                power_samples_.power_usage_ = decltype(power_samples_.power_usage_)::value_type{ static_cast<decltype(power_samples_.power_usage_)::value_type::value_type>(power_info.current_socket_power) };
+            } else if (is_supported_power_value(power_info.average_socket_power)) {
+                use_current_socket_power = false;
+                power_samples_.power_measurement_type_ = "average";
+                // report power usage since the first sample
+                power_samples_.power_usage_ = decltype(power_samples_.power_usage_)::value_type{ static_cast<decltype(power_samples_.power_usage_)::value_type::value_type>(power_info.average_socket_power) };
+            }
+        }
+
+        amdsmi_power_profile_status_t power_profile{};
+        if (amdsmi_get_gpu_power_profile_presets(handle, std::uint32_t{ 0 }, &power_profile) == AMDSMI_STATUS_SUCCESS) {
+            decltype(power_samples_.available_power_profiles_)::value_type available_power_profiles{};
+            // go through all possible power profiles
+            for (const amdsmi_power_profile_preset_masks_t mask : { AMDSMI_PWR_PROF_PRST_CUSTOM_MASK, AMDSMI_PWR_PROF_PRST_VIDEO_MASK, AMDSMI_PWR_PROF_PRST_POWER_SAVING_MASK, AMDSMI_PWR_PROF_PRST_COMPUTE_MASK, AMDSMI_PWR_PROF_PRST_VR_MASK, AMDSMI_PWR_PROF_PRST_3D_FULL_SCR_MASK, AMDSMI_PWR_PROF_PRST_BOOTUP_DEFAULT }) {
+                if ((power_profile.available_profiles & static_cast<amdsmi_bit_field_t>(mask)) != amdsmi_bit_field_t{ 0 }) {
+                    available_power_profiles.push_back(power_profile_to_string(mask));
+                }
+            }
+            power_samples_.available_power_profiles_ = std::move(available_power_profiles);
+
+            // queried samples -> retrieved every iteration if available
+            power_samples_.power_profile_ = decltype(power_samples_.power_profile_)::value_type{ power_profile_to_string(power_profile.current) };
+        }
+
+        // queried samples -> retrieved every iteration if available
+        // note: the energy source selection (HWS_AMD_GPU_ENERGY_SOURCE) isn't supported for AMD SMI yet -> always use the
+        // energy counter if available
+        [[maybe_unused]] std::uint64_t timestamp{};
+        float resolution{};
+        std::uint64_t power_total_energy_consumption{};
+        if (amdsmi_get_energy_count(handle, &power_total_energy_consumption, &resolution, &timestamp) == AMDSMI_STATUS_SUCCESS) {
+            // the energy counter multiplied by its resolution is in µJ
+            const auto scaled_value = static_cast<decltype(power_samples_.power_total_energy_consumption_)::value_type::value_type>(power_total_energy_consumption) * static_cast<decltype(power_samples_.power_total_energy_consumption_)::value_type::value_type>(resolution);
+            initial_total_power_consumption = scaled_value / 1000'000.0;
+            power_samples_.power_total_energy_consumption_ = decltype(power_samples_.power_total_energy_consumption_)::value_type{ 0.0 };
+        } else if (power_samples_.power_usage_.has_value()) {
+            // if the total energy consumption cannot be retrieved, but the current power draw, approximate it
+            power_samples_.power_total_energy_consumption_ = decltype(power_samples_.power_total_energy_consumption_)::value_type{ 0.0 };
+        }
+    }
+
+    // retrieve initial memory related information
+    if (this->sample_category_enabled(sample_category::memory)) {
+        decltype(memory_samples_.memory_total_)::value_type memory_total{};
+        if (amdsmi_get_gpu_memory_total(handle, AMDSMI_MEM_TYPE_VRAM, &memory_total) == AMDSMI_STATUS_SUCCESS) {
+            memory_samples_.memory_total_ = memory_total;
+        }
+
+        decltype(memory_samples_.visible_memory_total_)::value_type visible_memory_total{};
+        if (amdsmi_get_gpu_memory_total(handle, AMDSMI_MEM_TYPE_VIS_VRAM, &visible_memory_total) == AMDSMI_STATUS_SUCCESS) {
+            memory_samples_.visible_memory_total_ = visible_memory_total;
+        }
+
+        // note: AMD SMI forwards ROCm SMI's PCIe bandwidth information -> the transfer rates are in T/s
+        amdsmi_pcie_bandwidth_t bandwidth_info{};
+        if (amdsmi_get_gpu_pci_bandwidth(handle, &bandwidth_info) == AMDSMI_STATUS_SUCCESS && bandwidth_info.transfer_rate.num_supported > 0) {
+            memory_samples_.num_pcie_lanes_min_ = bandwidth_info.lanes[0];
+            memory_samples_.num_pcie_lanes_max_ = bandwidth_info.lanes[bandwidth_info.transfer_rate.num_supported - 1];
+            memory_samples_.pcie_link_transfer_rate_min_ = bandwidth_info.transfer_rate.frequency[0] / 1'000'000;
+            memory_samples_.pcie_link_transfer_rate_max_ = bandwidth_info.transfer_rate.frequency[bandwidth_info.transfer_rate.num_supported - 1] / 1'000'000;
+
+            // queried samples -> retrieved every iteration if available
+            memory_samples_.pcie_link_transfer_rate_ = decltype(memory_samples_.pcie_link_transfer_rate_)::value_type{};
+            memory_samples_.num_pcie_lanes_ = decltype(memory_samples_.num_pcie_lanes_)::value_type{};
+            if (bandwidth_info.transfer_rate.current < AMDSMI_MAX_NUM_FREQUENCIES) {
+                memory_samples_.pcie_link_transfer_rate_->push_back(bandwidth_info.transfer_rate.frequency[bandwidth_info.transfer_rate.current] / 1'000'000);
+                memory_samples_.num_pcie_lanes_->push_back(bandwidth_info.lanes[bandwidth_info.transfer_rate.current]);
+            } else {
+                // the current index is (somehow) wrong
+                memory_samples_.pcie_link_transfer_rate_->push_back(0);
+                memory_samples_.num_pcie_lanes_->push_back(0);
+            }
+        }
+
+        // queried samples -> retrieved every iteration if available
+        decltype(memory_samples_.memory_used_)::value_type::value_type memory_used{};
+        if (amdsmi_get_gpu_memory_usage(handle, AMDSMI_MEM_TYPE_VRAM, &memory_used) == AMDSMI_STATUS_SUCCESS) {
+            memory_samples_.memory_used_ = decltype(memory_samples_.memory_used_)::value_type{ memory_used };
+            if (memory_samples_.memory_total_.has_value()) {
+                memory_samples_.memory_free_ = decltype(memory_samples_.memory_used_)::value_type{ memory_samples_.memory_total_.value() - memory_samples_.memory_used_->front() };
+            }
+        }
+    }
+
+    // retrieve fixed temperature related information
+    if (this->sample_category_enabled(sample_category::temperature)) {
+        std::uint32_t fan_id{ 0 };
+        std::int64_t fan_speed{};
+        while (amdsmi_get_gpu_fan_speed(handle, fan_id, &fan_speed) == AMDSMI_STATUS_SUCCESS) {
+            if (fan_id == 0) {
+                // queried samples -> retrieved every iteration if available
+                const auto percentage = static_cast<decltype(temperature_samples_.fan_speed_percentage_)::value_type::value_type>(fan_speed) / static_cast<decltype(temperature_samples_.fan_speed_percentage_)::value_type::value_type>(AMDSMI_MAX_FAN_SPEED);
+                temperature_samples_.fan_speed_percentage_ = decltype(temperature_samples_.fan_speed_percentage_)::value_type{ percentage };
+            }
+            ++fan_id;
+        }
+        temperature_samples_.num_fans_ = fan_id;
+
+        decltype(temperature_samples_.fan_speed_max_)::value_type max_fan_speed{};
+        if (amdsmi_get_gpu_fan_speed_max(handle, std::uint32_t{ 0 }, &max_fan_speed) == AMDSMI_STATUS_SUCCESS) {
+            temperature_samples_.fan_speed_max_ = max_fan_speed;
+        }
+
+        // the temperatures are reported in °C (in contrast to ROCm SMI's m°C)
+        const auto query_fixed_temperature = [handle](const amdsmi_temperature_type_t sensor, const amdsmi_temperature_metric_t metric, std::optional<double> &target) {
+            std::int64_t value{};
+            if (amdsmi_get_temp_metric(handle, sensor, metric, &value) == AMDSMI_STATUS_SUCCESS) {
+                target = static_cast<double>(value);
+            }
+        };
+        query_fixed_temperature(AMDSMI_TEMPERATURE_TYPE_EDGE, AMDSMI_TEMP_MIN, temperature_samples_.temperature_min_);
+        query_fixed_temperature(AMDSMI_TEMPERATURE_TYPE_EDGE, AMDSMI_TEMP_MAX, temperature_samples_.temperature_max_);
+        query_fixed_temperature(AMDSMI_TEMPERATURE_TYPE_VRAM, AMDSMI_TEMP_MIN, temperature_samples_.memory_temperature_min_);
+        query_fixed_temperature(AMDSMI_TEMPERATURE_TYPE_VRAM, AMDSMI_TEMP_MAX, temperature_samples_.memory_temperature_max_);
+        query_fixed_temperature(AMDSMI_TEMPERATURE_TYPE_HOTSPOT, AMDSMI_TEMP_MIN, temperature_samples_.hotspot_temperature_min_);
+        query_fixed_temperature(AMDSMI_TEMPERATURE_TYPE_HOTSPOT, AMDSMI_TEMP_MAX, temperature_samples_.hotspot_temperature_max_);
+        query_fixed_temperature(AMDSMI_TEMPERATURE_TYPE_HBM_0, AMDSMI_TEMP_MIN, temperature_samples_.hbm_0_temperature_min_);
+        query_fixed_temperature(AMDSMI_TEMPERATURE_TYPE_HBM_0, AMDSMI_TEMP_MAX, temperature_samples_.hbm_0_temperature_max_);
+        query_fixed_temperature(AMDSMI_TEMPERATURE_TYPE_HBM_1, AMDSMI_TEMP_MIN, temperature_samples_.hbm_1_temperature_min_);
+        query_fixed_temperature(AMDSMI_TEMPERATURE_TYPE_HBM_1, AMDSMI_TEMP_MAX, temperature_samples_.hbm_1_temperature_max_);
+        query_fixed_temperature(AMDSMI_TEMPERATURE_TYPE_HBM_2, AMDSMI_TEMP_MIN, temperature_samples_.hbm_2_temperature_min_);
+        query_fixed_temperature(AMDSMI_TEMPERATURE_TYPE_HBM_2, AMDSMI_TEMP_MAX, temperature_samples_.hbm_2_temperature_max_);
+        query_fixed_temperature(AMDSMI_TEMPERATURE_TYPE_HBM_3, AMDSMI_TEMP_MIN, temperature_samples_.hbm_3_temperature_min_);
+        query_fixed_temperature(AMDSMI_TEMPERATURE_TYPE_HBM_3, AMDSMI_TEMP_MAX, temperature_samples_.hbm_3_temperature_max_);
+
+        // queried samples -> retrieved every iteration if available
+        const auto query_temperature = [handle](const amdsmi_temperature_type_t sensor, std::optional<std::vector<double>> &target) {
+            std::int64_t value{};
+            if (amdsmi_get_temp_metric(handle, sensor, AMDSMI_TEMP_CURRENT, &value) == AMDSMI_STATUS_SUCCESS) {
+                target = std::vector<double>{ static_cast<double>(value) };
+            }
+        };
+        query_temperature(AMDSMI_TEMPERATURE_TYPE_EDGE, temperature_samples_.temperature_);
+        query_temperature(AMDSMI_TEMPERATURE_TYPE_HOTSPOT, temperature_samples_.hotspot_temperature_);
+        query_temperature(AMDSMI_TEMPERATURE_TYPE_VRAM, temperature_samples_.memory_temperature_);
+        query_temperature(AMDSMI_TEMPERATURE_TYPE_HBM_0, temperature_samples_.hbm_0_temperature_);
+        query_temperature(AMDSMI_TEMPERATURE_TYPE_HBM_1, temperature_samples_.hbm_1_temperature_);
+        query_temperature(AMDSMI_TEMPERATURE_TYPE_HBM_2, temperature_samples_.hbm_2_temperature_);
+        query_temperature(AMDSMI_TEMPERATURE_TYPE_HBM_3, temperature_samples_.hbm_3_temperature_);
+    }
+
     //
     // loop until stop_sampling() is called
     //
@@ -386,6 +587,88 @@ void gpu_amd_hardware_sampler::sampling_loop() {
                     HWS_AMD_SMI_ERROR_CHECK(amdsmi_get_gpu_mem_overdrive_level(handle, &value))
                     clock_samples_.memory_overdrive_level_->push_back(value);
                 }
+            }
+
+            // retrieve power related samples
+            if (this->sample_category_enabled(sample_category::power)) {
+                if (power_samples_.power_usage_.has_value()) {
+                    amdsmi_power_info_t power_info{};
+                    HWS_AMD_SMI_ERROR_CHECK(amdsmi_get_power_info(handle, &power_info))
+                    const std::uint32_t value = use_current_socket_power ? power_info.current_socket_power : power_info.average_socket_power;
+                    power_samples_.power_usage_->push_back(static_cast<decltype(power_samples_.power_usage_)::value_type::value_type>(value));
+                }
+
+                if (power_samples_.power_total_energy_consumption_.has_value()) {
+                    [[maybe_unused]] std::uint64_t timestamp{};
+                    float resolution{};
+                    std::uint64_t value{};
+                    if (amdsmi_get_energy_count(handle, &value, &resolution, &timestamp) == AMDSMI_STATUS_SUCCESS) {
+                        const auto scaled_value = static_cast<decltype(power_samples_.power_total_energy_consumption_)::value_type::value_type>(value) * static_cast<decltype(power_samples_.power_total_energy_consumption_)::value_type::value_type>(resolution);
+                        power_samples_.power_total_energy_consumption_->push_back((scaled_value / 1000'000.0) - initial_total_power_consumption);
+                    } else if (power_samples_.power_usage_.has_value()) {
+                        // if the total energy consumption cannot be retrieved, but the current power draw, approximate it
+                        const std::size_t num_time_points = this->sampling_time_points().size();
+                        const auto time_difference = std::chrono::duration<double>(this->sampling_time_points()[num_time_points - 1] - this->sampling_time_points()[num_time_points - 2]).count();
+                        const auto current = power_samples_.power_usage_->back() * time_difference;
+                        power_samples_.power_total_energy_consumption_->push_back(power_samples_.power_total_energy_consumption_->back() + current);
+                    }
+                }
+
+                if (power_samples_.power_profile_.has_value()) {
+                    amdsmi_power_profile_status_t power_profile{};
+                    HWS_AMD_SMI_ERROR_CHECK(amdsmi_get_gpu_power_profile_presets(handle, std::uint32_t{ 0 }, &power_profile))
+                    power_samples_.power_profile_->push_back(power_profile_to_string(power_profile.current));
+                }
+            }
+
+            // retrieve memory related samples
+            if (this->sample_category_enabled(sample_category::memory)) {
+                if (memory_samples_.memory_used_.has_value()) {
+                    decltype(memory_samples_.memory_used_)::value_type::value_type value{};
+                    HWS_AMD_SMI_ERROR_CHECK(amdsmi_get_gpu_memory_usage(handle, AMDSMI_MEM_TYPE_VRAM, &value))
+                    memory_samples_.memory_used_->push_back(value);
+                    if (memory_samples_.memory_free_.has_value()) {
+                        memory_samples_.memory_free_->push_back(memory_samples_.memory_total_.value() - value);
+                    }
+                }
+
+                if (memory_samples_.pcie_link_transfer_rate_.has_value() && memory_samples_.num_pcie_lanes_.has_value()) {
+                    amdsmi_pcie_bandwidth_t bandwidth_info{};
+                    HWS_AMD_SMI_ERROR_CHECK(amdsmi_get_gpu_pci_bandwidth(handle, &bandwidth_info))
+                    if (bandwidth_info.transfer_rate.current < AMDSMI_MAX_NUM_FREQUENCIES) {
+                        memory_samples_.pcie_link_transfer_rate_->push_back(bandwidth_info.transfer_rate.frequency[bandwidth_info.transfer_rate.current] / 1'000'000);
+                        memory_samples_.num_pcie_lanes_->push_back(bandwidth_info.lanes[bandwidth_info.transfer_rate.current]);
+                    } else {
+                        // the current index is (somehow) wrong
+                        memory_samples_.pcie_link_transfer_rate_->push_back(0);
+                        memory_samples_.num_pcie_lanes_->push_back(0);
+                    }
+                }
+            }
+
+            // retrieve temperature related samples
+            if (this->sample_category_enabled(sample_category::temperature)) {
+                if (temperature_samples_.fan_speed_percentage_.has_value()) {
+                    std::int64_t value{};
+                    HWS_AMD_SMI_ERROR_CHECK(amdsmi_get_gpu_fan_speed(handle, std::uint32_t{ 0 }, &value))
+                    temperature_samples_.fan_speed_percentage_->push_back(static_cast<decltype(temperature_samples_.fan_speed_percentage_)::value_type::value_type>(value) / static_cast<decltype(temperature_samples_.fan_speed_percentage_)::value_type::value_type>(AMDSMI_MAX_FAN_SPEED));
+                }
+
+                // the temperatures are reported in °C
+                const auto sample_temperature = [handle](const amdsmi_temperature_type_t sensor, std::optional<std::vector<double>> &target) {
+                    if (target.has_value()) {
+                        std::int64_t value{};
+                        HWS_AMD_SMI_ERROR_CHECK(amdsmi_get_temp_metric(handle, sensor, AMDSMI_TEMP_CURRENT, &value))
+                        target->push_back(static_cast<double>(value));
+                    }
+                };
+                sample_temperature(AMDSMI_TEMPERATURE_TYPE_EDGE, temperature_samples_.temperature_);
+                sample_temperature(AMDSMI_TEMPERATURE_TYPE_VRAM, temperature_samples_.memory_temperature_);
+                sample_temperature(AMDSMI_TEMPERATURE_TYPE_HOTSPOT, temperature_samples_.hotspot_temperature_);
+                sample_temperature(AMDSMI_TEMPERATURE_TYPE_HBM_0, temperature_samples_.hbm_0_temperature_);
+                sample_temperature(AMDSMI_TEMPERATURE_TYPE_HBM_1, temperature_samples_.hbm_1_temperature_);
+                sample_temperature(AMDSMI_TEMPERATURE_TYPE_HBM_2, temperature_samples_.hbm_2_temperature_);
+                sample_temperature(AMDSMI_TEMPERATURE_TYPE_HBM_3, temperature_samples_.hbm_3_temperature_);
             }
         }
 
