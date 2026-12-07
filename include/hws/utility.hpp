@@ -15,17 +15,18 @@
 #include "fmt/format.h"  // fmt::format
 #include "fmt/ranges.h"  // fmt::join
 
-#include <charconv>      // std::from_chars
-#include <chrono>        // std::chrono::duration
-#include <cmath>         // std::trunc
-#include <cstddef>       // std::size_t
-#include <optional>      // std::optional
-#include <stdexcept>     // std::runtime_error
-#include <string>        // std::string, std::stof, std::stod, std::stold
-#include <string_view>   // std::string_view
-#include <system_error>  // std::errc
-#include <type_traits>   // std::is_same_v, std::is_floating_point_v, std::remove_cv_t, std::remove_reference_t, std::true_type, std::false_type
-#include <vector>        // std::vector
+#include <charconv>       // std::from_chars
+#include <chrono>         // std::chrono::duration
+#include <cmath>          // std::trunc
+#include <cstddef>        // std::size_t
+#include <cstdint>        // std::uint32_t
+#include <optional>       // std::optional
+#include <stdexcept>      // std::runtime_error
+#include <string>         // std::string, std::stof, std::stod, std::stold
+#include <string_view>    // std::string_view
+#include <system_error>   // std::errc
+#include <type_traits>    // std::is_same_v, std::is_floating_point_v, std::remove_cv_t, std::remove_reference_t, std::true_type, std::false_type
+#include <vector>         // std::vector
 
 namespace hws::detail {
 
@@ -246,6 +247,32 @@ template <typename T>
 
     return quoted;
 }
+
+/**
+ * @brief Prefix all lines in a string with the given indentation.
+ * @param[in] text the input text
+ * @param[in] prefix the prefix (indentation) added to each line
+ * @return the indented string
+ */
+[[nodiscard]] std::string indent_lines(const std::string &text, std::string_view prefix);
+
+/**
+ * @brief Format a PCI domain/bus/device triplet as the canonical Linux sysfs PCI bus ID string
+ *        `"<domain>:<bus>:<device>.0"` (e.g. `"0000:c1:00.0"`), lowercase hex, 4/2/2 digits.
+ * @details The function is fixed to `0`: on multi-die/multi-partition accelerators (e.g. AMD MI300-series
+ *          "partitions") the PCI function field is repurposed by the vendor's management library for
+ *          partition/die identification, but the function seen by the OS/sysfs for the *device* itself is
+ *          always `0` - so vendor-provided domain/bus/device values should be combined with a hardcoded `0`
+ *          function here rather than a vendor-reported function value, to stay comparable with the (lower case)
+ *          PCI bus IDs reported by the HIP/CUDA runtimes (see `hws::detail::amd_device_pci_bus_id()`/
+ *          `hws::detail::nvidia_device_pci_bus_id()`) and with the sysfs PCI bus IDs (see
+ *          `hws::detail::enumerate_all_amd_gpu_pci_bus_ids()`/`enumerate_all_nvidia_gpu_pci_bus_ids()`).
+ * @param[in] domain the PCI domain
+ * @param[in] bus the PCI bus number
+ * @param[in] device the PCI device (slot) number
+ * @return the formatted PCI bus ID string (`[[nodiscard]]`)
+ */
+[[nodiscard]] std::string format_pci_bus_id(std::uint32_t domain, std::uint32_t bus, std::uint32_t device);
 
 /*****************************************************************************************************/
 /**                                      other free functions                                       **/

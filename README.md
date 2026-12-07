@@ -1,8 +1,47 @@
 # hws - Hardware Sampling for CPUs and GPUs
 
+[![License: MIT](https://img.shields.io/github/license/SC-SGS/hardware_sampling)](LICENSE)
+[![Documentation](https://img.shields.io/badge/docs-Doxygen-blue)](https://sc-sgs.github.io/hardware_sampling/)
+
 The Hardware Sampling (hws) library can be used to track hardware performance like clock frequency, memory usage,
 temperatures, or power draw.
-It currently supports CPUs as well as GPUs from NVIDIA, AMD, and Intel.
+It currently supports CPUs as well as GPUs from NVIDIA, AMD, and Intel, and, on Cray/HPE systems, whole-node
+power/energy via the `/sys/cray/pm_counters` sysfs interface.
+
+[Documentation](https://sc-sgs.github.io/hardware_sampling/) ·
+[Quickstart](#quickstart) ·
+[Getting Started](#getting-started) ·
+[Available samples](#available-samples) ·
+[Visualizer](#visualizing-the-results)
+
+## Features
+
+- C++17 library with Python bindings
+- Samples clock frequencies, power draw, energy, memory usage, and temperatures of CPUs and NVIDIA (NVML), AMD (ROCm SMI),
+  and Intel (Level Zero) GPUs, as well as Cray/HPE `pm_counters`
+- Events (`add_event`) to mark program phases in the recorded data
+- Optional MPI support: sample every rank or each node's devices exactly once
+- YAML output, which can be turned into interactive HTML reports with [hws_visualizer](https://github.com/SC-SGS/hws_visualizer)
+
+## Quickstart
+
+```bash
+pip install hws-sampler
+```
+
+```python
+import HardwareSampling as hws
+
+sampler = hws.CpuHardwareSampler()  # or, e.g., hws.GpuNvidiaHardwareSampler()
+sampler.start()
+# ... your workload ...
+sampler.stop()
+sampler.dump_yaml("track.yaml")
+```
+
+The `pip` installation builds the package from source and only supports the hardware whose vendor libraries were found
+during the installation, see [Installing via pip](#installing-via-pip).
+A more complete example including a plot can be found [below](#example-python-usage).
 
 ## Getting Started
 
@@ -28,6 +67,9 @@ Dependencies based on the hardware to sample:
   `rocm_smi_lib`](https://rocm.docs.amd.com/projects/rocm_smi_lib/en/latest/doxygen/html/modules.html)
 - if an Intel GPU should be targeted: Intel's [
   `Level Zero library`](https://oneapi-src.github.io/level-zero-spec/level-zero/latest/index.html)
+- if whole-node power/energy should be sampled via Cray/HPE's `pm_counters`: no additional library - only a Linux
+  system exposing `/sys/cray/pm_counters` (checked at runtime, so the build host and target host may differ, e.g.
+  when cross-compiling on a login node for execution on a compute node)
 
 ### Building hws
 
@@ -35,20 +77,23 @@ To download the hardware sampling use:
 
 ```bash
 git clone git@github.com:SC-SGS/hardware_sampling.git
-cd hardware_sampling 
+cd hardware_sampling
 ```
 
 Building the library can be done using the normal CMake approach:
 
 ```bash
-mkdir build && cd build 
-cmake -DCMAKE_BUILD_TYPE=Release [optional_options] .. 
+mkdir build && cd build
+cmake -DCMAKE_BUILD_TYPE=Release [optional_options] ..
 cmake --build . -j
 ```
 
 #### Optional CMake Options
 
 The `[optional_options]` can be one or multiple of:
+
+<details>
+<summary>Show all options</summary>
 
 - `HWS_ENABLE_CPU_SAMPLING=ON|OFF|AUTO` (default: `AUTO`):
   - `ON`: check whether CPU information can be sampled and fail if this is not the case
@@ -65,15 +110,51 @@ The `[optional_options]` can be one or multiple of:
   - `AUTO`: check whether AMD GPU information can be sampled but **do not** fail if this is not the case
   - `OFF`: do not check whether AMD GPU information can be sampled
 
+- `HWS_AMD_GPU_ENERGY_SOURCE=AUTO|COUNTER|INTEGRATED` (default: `AUTO`): the source of the AMD GPU
+  `power_total_energy_consumption` (ROCm SMI's energy counter can't be queried in parallel by multiple AMD GPU samplers)
+  - `AUTO`: integrate the energy from `power_usage` if more than one AMD GPU sampler exists, otherwise use ROCm SMI's
+    energy counter; if MPI support is enabled, always integrate the energy from `power_usage` (multiple MPI ranks on the
+    same node may each own AMD GPU samplers)
+  - `COUNTER`: always use ROCm SMI's energy counter, even if multiple AMD GPU samplers query it in parallel
+  - `INTEGRATED`: always integrate the energy from `power_usage`
+
 - `HWS_ENABLE_GPU_INTEL_SAMPLING=ON|OFF|AUTO` (default: `AUTO`):
   - `ON`: check whether Intel GPU information can be sampled and fail if this is not the case
   - `AUTO`: check whether Intel GPU information can be sampled but **do not** fail if this is not the case
   - `OFF`: do not check whether Intel GPU information can be sampled
 
+- `HWS_ENABLE_CRAY_PM_COUNTERS_SAMPLING=ON|OFF|AUTO` (default: `AUTO`):
+  - `ON`: enable sampling of node power/energy via Cray/HPE's `/sys/cray/pm_counters` and fail if the build system
+    is not Linux
+  - `AUTO`: enable sampling via `/sys/cray/pm_counters` on Linux, but **do not** fail if this is not the case
+  - `OFF`: do not enable sampling via `/sys/cray/pm_counters`
+
+  **Note:** whether `/sys/cray/pm_counters` actually exists is only checked at runtime, so the backend is compiled in
+  on every Linux system (e.g. when building on a login node for execution on a compute node).
+
 - `HWS_ENABLE_ERROR_CHECKS=ON|OFF` (default: `OFF`): enable sanity checks during hardware sampling, may be problematic
   with smaller sample intervals
 - `HWS_SAMPLING_INTERVAL=100ms` (default: `100ms`): set the sampling interval in milliseconds
+
+- `HWS_TURBOSTAT_INTERVAL=1` (default: `0.001`, kept for backwards compatibility): set the interval in
+  seconds (`"sec.subsec"`) that `turbostat` itself measures over for a single CPU power/frequency sample
+  (passed directly to `turbostat`'s own `-i` flag).
+  **Important:** very short values have been observed to produce
+  physically implausible readings (multi-kW package power, multi-GHz core clocks) on heavily loaded,
+  many-core machines, especially with older `turbostat` builds.
+  **Note:** if this value is larger than `HWS_SAMPLING_INTERVAL`, the `turbostat` backend dominates and
+  the achieved CPU sampling cadence will be closer to `HWS_TURBOSTAT_INTERVAL` than to
+  `HWS_SAMPLING_INTERVAL` -- a warning is printed at runtime (once per `cpu_hardware_sampler` instance)
+  if this is the case.
+
 - `HWS_ENABLE_PYTHON_BINDINGS=ON|OFF` (default: `ON`): enable Python bindings
+
+- `HWS_ENABLE_MPI_SUPPORT=ON|OFF|AUTO` (default: `AUTO`):
+  - `ON`: check whether MPI is available and fail if this is not the case
+  - `AUTO`: check whether MPI is available but **do not** fail if this is not the case
+  - `OFF`: do not check whether MPI is available
+
+</details>
 
 ### Installing via CMake
 
@@ -100,11 +181,40 @@ export PYTHONPATH=${CMAKE_INSTALL_PREFIX}/lib:${CMAKE_INSTALL_PREFIX}/lib64:${PY
 The library is also available via pip:
 
 ```bash
-pip install hardware-sampling
+pip install hws-sampler
 ```
 
 This pip install behaves **as if** no additional CMake options were provided.
-This means that only the hardware is supported for which the respective vendor libraries was available at the point of the `pip install hardware-sampling` invocation.
+This means that only the hardware is supported for which the respective vendor libraries was available at the point of the `pip install hws-sampler` invocation.
+The same applies to MPI: if MPI is found during the installation, the Python bindings are built with MPI support.
+Therefore, `mpi4py>=4` is always installed as a dependency (and used for building the bindings), even if no MPI is available.
+When installing with `--no-build-isolation`, `mpi4py>=4` must already be installed in the used Python environment if MPI is found,
+otherwise, disable MPI support via `pip install . -C cmake.define.HWS_ENABLE_MPI_SUPPORT=OFF`.
+If the `fmt` library is not installed, it is downloaded from GitHub during the installation, i.e., an internet connection is required
+(e.g., run `pip install` on a login node instead of a compute node).
+
+#### GPU support with pip
+
+The vendor libraries are detected at build time, so they must be visible to CMake during `pip install`.
+Run `pip install -v` and check the CMake output for lines like `Cannot find NVML`, `Cannot find ROCm SMI`, or `Cannot find Level Zero`.
+
+- **NVIDIA:** the CUDA toolkit (NVML) must be available during the installation, e.g., by loading the corresponding module
+  or by adding the toolkit to `CMAKE_PREFIX_PATH`. Since the CUDA runtime is linked dynamically, it must also be found at
+  runtime, otherwise `import HardwareSampling` fails with an error like `libcudart.so.<version>: cannot open shared object file`.
+- **AMD:** if ROCm SMI and HIP are not installed in a default location, point CMake to your ROCm installation, e.g.:
+  ```bash
+  CMAKE_PREFIX_PATH=<path-to-rocm> pip install hws-sampler
+  ```
+- **Intel:** if Level Zero is not installed in a default location, set `LEVEL_ZERO_ROOT` to its installation directory, e.g.:
+  ```bash
+  LEVEL_ZERO_ROOT=<path-to-level-zero> pip install hws-sampler
+  ```
+  Additionally, `export ZES_ENABLE_SYSMAN=1` must be set when sampling.
+
+pip caches built wheels.
+If the cache is shared between machines with different hardware (e.g., via a shared home directory),
+an already built wheel may be reused and silently lack GPU support.
+In that case, install with `pip install --no-cache-dir hws-sampler` (add `--force-reinstall` to rebuild an installed package).
 
 ## Available samples
 
@@ -114,6 +224,9 @@ The sampling type `sampled` denotes samples that are gathered during the whole h
 current clock frequencies, temperatures, or memory consumption.
 
 ### General samples
+
+<details>
+<summary>Show table</summary>
 
 | sample              | sample type |    CPUs     | NVIDIA GPUs | AMD GPUs  |  Intel GPUs   |
 |:--------------------|:-----------:|:-----------:|:-----------:|:---------:|:-------------:|
@@ -141,7 +254,12 @@ current clock frequencies, temperatures, or memory consumption.
 | poll_percent        |   sampled   |      %      |      -      |     -     |       -       |
 | performance_level   |   sampled   |      -      |     int     |    str    |       -       |
 
+</details>
+
 ### clock-related samples
+
+<details>
+<summary>Show table</summary>
 
 | sample                             | sample type | CPUs | NVIDIA GPUs |  AMD GPUs   | Intel GPUs  |
 |:-----------------------------------|:-----------:|:----:|:-----------:|:-----------:|:-----------:|
@@ -151,7 +269,7 @@ current clock frequencies, temperatures, or memory consumption.
 | memory_clock_frequency_min         |    fixed    |  -   |     MHz     |     MHz     |     MHz     |
 | memory_clock_frequency_max         |    fixed    |  -   |     MHz     |     MHz     |     MHz     |
 | socket_clock_frequency_min         |    fixed    |  -   |      -      |     MHz     |      -      |
-| socket_clock_frequency_min         |    fixed    |  -   |      -      |     MHz     |      -      |
+| socket_clock_frequency_max         |    fixed    |  -   |      -      |     MHz     |      -      |
 | sm_clock_frequency_max             |    fixed    |  -   |     MHz     |      -      |      -      |
 | available_clock_frequencies        |    fixed    |  -   | map of MHz  | list of MHz | list of MHz |
 | available_memory_clock_frequencies |    fixed    |  -   | list of MHz | list of MHz | list of MHz |
@@ -171,7 +289,12 @@ current clock frequencies, temperatures, or memory consumption.
 | frequency_limit_tdp                |   sampled   |  -   |      -      |      -      |     MHz     |
 | memory_frequency_limit_tdp         |   sampled   |  -   |      -      |      -      |     MHz     |
 
+</details>
+
 ### power-related samples
+
+<details>
+<summary>Show table</summary>
 
 | sample                         | sample type |               CPUs                | NVIDIA GPUs |                                        AMD GPUs                                        |                      Intel GPUs                      |
 |:-------------------------------|:-----------:|:---------------------------------:|:-----------:|:--------------------------------------------------------------------------------------:|:----------------------------------------------------:|
@@ -189,7 +312,16 @@ current clock frequencies, temperatures, or memory consumption.
 | power_total_energy_consumption |   sampled   | J<br>(calculated via power_usage) |      J      | J<br>(calculated via power_usage if<br>power_total_energy_consumption isn't available) |                          J                           |
 | power_profile                  |   sampled   |                 -                 |     int     |                                          str                                           |                          -                           |
 
+**Note:** for AMD GPUs, `power_total_energy_consumption` is also calculated via `power_usage` if more than one AMD GPU
+sampler exists or MPI support is enabled, since ROCm SMI's energy counter can't be queried in parallel by multiple
+samplers (see the CMake option `HWS_AMD_GPU_ENERGY_SOURCE`).
+
+</details>
+
 ### memory-related samples
+
+<details>
+<summary>Show table</summary>
 
 | sample                      | sample type | CPUs | NVIDIA GPUs | AMD GPUs |           Intel GPUs           |
 |:----------------------------|:-----------:|:----:|:-----------:|:--------:|:------------------------------:|
@@ -215,14 +347,19 @@ current clock frequencies, temperatures, or memory consumption.
 | num_pcie_lanes              |   sampled   |  -   |     int     |   int    |              int               |
 | pcie_link_generation        |   sampled   |  -   |     int     |    -     |              int               |
 | pcie_link_speed             |   sampled   |  -   |    MBPS     |    -     |              MBPS              |
-| pcie_link_transfer_rate     |   sampled   |  -   |      -      |   T/s    |               -                |
+| pcie_link_transfer_rate     |   sampled   |  -   |      -      |   MT/s   |               -                |
+
+</details>
 
 ### temperature-related samples
+
+<details>
+<summary>Show table</summary>
 
 | sample                  | sample type | CPUs | NVIDIA GPUs | AMD GPUs | Intel GPUs |
 |:------------------------|:-----------:|:----:|:-----------:|:--------:|:----------:|
 | num_fans                |    fixed    |  -   |     int     |   int    |    int     |
-| fan_speed_min           |    fixed    |  -   |      %      |    -     |     -      | 
+| fan_speed_min           |    fixed    |  -   |      %      |    -     |     -      |
 | fan_speed_max           |    fixed    |  -   |      %      |   RPM    |    RPM     |
 | temperature_min         |    fixed    |  -   |      -      |    °C    |     -      |
 | temperature_max         |    fixed    |  -   |     °C      |    °C    |     °C     |
@@ -252,7 +389,12 @@ current clock frequencies, temperatures, or memory consumption.
 | core_temperature        |   sampled   |  °C  |      -      |    -     |     -      |
 | core_throttle_percent   |   sampled   |  %   |      -      |    -     |     -      |
 
+</details>
+
 ### gfx-related (iGPU) samples
+
+<details>
+<summary>Show table</summary>
 
 | sample                    | sample type | CPUs |
 |:--------------------------|:-----------:|:----:|
@@ -263,7 +405,12 @@ current clock frequencies, temperatures, or memory consumption.
 | cpu_works_for_gpu_percent |   sampled   |  %   |
 | gfx_watt                  |   sampled   |  W   |
 
+</details>
+
 ### "idle states"-related samples
+
+<details>
+<summary>Show table</summary>
 
 | sample                               | sample type |     CPUs      |
 |:-------------------------------------|:-----------:|:-------------:|
@@ -273,6 +420,57 @@ current clock frequencies, temperatures, or memory consumption.
 | low_power_idle_state_percent         |   sampled   |       %       |
 | system_low_power_idle_state_percent  |   sampled   |       %       |
 | package_low_power_idle_state_percent |   sampled   |       %       |
+
+</details>
+
+### Cray/HPE `pm_counters` samples
+
+<details>
+<summary>Show table</summary>
+
+Cray/HPE's `/sys/cray/pm_counters` sysfs interface exposes a *measured* (not modeled) whole-node power/energy ground
+truth, e.g. to validate hws's other, software-based samples against real hardware readings. Unlike the per-vendor
+tables above, `pm_counters` doesn't expose a fixed, well-known set of sample names: the counter files present differ
+across PM counter versions and node generations, so they are discovered and classified at runtime instead. Each
+discovered file is classified into one of:
+
+| YAML section | sample type | description                                                                                                                               |
+|:-------------|:-----------:|:-------------------------------------------------------------------------------------------------------------------------------------------|
+| general      |    fixed    | static protocol metadata, read only once: `version`, `raw_scan_hz`                                                                        |
+| general      |   sampled   | other numeric metadata, e.g. `freshness`, `generation`, `overshoot`, `startup` (unit `int`/`float` if the file doesn't report one)        |
+| general      |   sampled   | fallback for files that aren't numeric at all, sampled as raw strings (unit `string`)                                                     |
+| power        |   sampled   | measured power counters, in W (instantaneous), e.g. `power` (whole node) or `accel[i]_power` (per accelerator)                            |
+| power        |   sampled   | measured energy counters, in J (cumulative), e.g. `energy` (whole node) or `accel[i]_energy` (per accelerator)                            |
+| power        |   sampled   | other power/energy related counters (name contains `power`/`energy` or unit W/J), e.g. `power_cap`, `capped_energy`, `overshoot_energy`   |
+
+Every pm_counters file is parsed as `"<value> [<unit>] [<timestamp> us]"`: the value is sampled as a number, the unit
+is written to the YAML `unit` field, and the HSS timestamp (if present) to `timestamps_us`.
+
+On a node with accelerators visible to hws (NVIDIA or AMD GPUs), `system_hardware_sampler` additionally emits a
+best-effort, **UNVERIFIED** `device_correlation_hints` YAML block inside the pm_counters sampler's entry (next to its
+`version`, `events`, etc.) that guesses which `accel[i]` counter corresponds to which visible GPU device, based on
+ascending PCI bus address order - see
+[`system_hardware_sampler::device_correlation_hints_as_yaml_string()`](include/hws/system_hardware_sampler.hpp) for
+the exact caveats.
+
+</details>
+
+## How it works
+
+`system_hardware_sampler` is the usual entry point: it creates one sampler per available device (the CPU and every
+visible GPU of all enabled backends) and forwards `start`/`stop`/events to all of them.
+Each sampler records its samples in a dedicated thread and the results can be written as YAML.
+
+```mermaid
+flowchart LR
+    A["system_hardware_sampler"] --> B["CPU sampler"]
+    A --> C["NVIDIA GPU sampler (NVML)"]
+    A --> D["AMD GPU sampler (ROCm SMI)"]
+    A --> E["Intel GPU sampler (Level Zero)"]
+    A --> F["Cray pm_counters sampler"]
+    B & C & D & E & F --> G[("YAML file")]
+    G --> H["hws_visualizer (HTML report)"]
+```
 
 ## Example Python usage
 
@@ -322,7 +520,26 @@ plt.show()
   <img alt="example frequency plot" src="https://github.com/SC-SGS/hardware_sampling/raw/main/.figures/clock_frequency.png" width="75%">
 </p>
 
+## Visualizing the results
+
+The YAML files written by `dump_yaml` (or `dump_yaml_global` for MPI runs) can be turned into a self-contained, interactive HTML report
+(one time-series chart per metric, filtering, custom plots, and a comparison mode for multiple runs) using
+[hws_visualizer](https://github.com/SC-SGS/hws_visualizer), e.g.:
+
+```bash
+git clone https://github.com/SC-SGS/hws_visualizer.git
+pip install plotly pyyaml  # requires Python 3.12+
+python hws_visualizer/hws-report.py track.yaml
+```
+
+<p align="center">
+  <img alt="Interactive hws_visualizer report of a CPU sampling run" src=".figures/visualizer_report.png" width="90%">
+</p>
+
+*Report generated from the CPU sampling run of the example above (Intel Core Ultra 7 258V): the sidebar filters devices and metric groups,
+the dashed vertical lines mark the events set via `add_event`.*
+
 ## License
 
 The hws library is distributed under
-the [MIT license](https://github.com/SC-SGS/hardware_sampling/blob/main/LICENSE.md).
+the [MIT license](https://github.com/SC-SGS/hardware_sampling/blob/main/LICENSE).

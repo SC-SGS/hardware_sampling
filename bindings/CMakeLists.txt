@@ -9,7 +9,7 @@ message(STATUS "Building Python language bindings.")
 find_package(Python COMPONENTS Interpreter Development)
 
 ## try finding pybind11
-set(HWS_pybind11_VERSION master)
+set(HWS_pybind11_VERSION v3.1.0)
 find_package(pybind11 2.13.1 QUIET)
 if (pybind11_FOUND)
     message(STATUS "Found package pybind11.")
@@ -54,6 +54,9 @@ endif ()
 if ("HWS_FOR_INTEL_GPUS_ENABLED" IN_LIST HWS_COMPILE_DEFINITIONS)
     list(APPEND HWS_PYTHON_BINDINGS_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/gpu_intel_hardware_sampler.cpp)
 endif ()
+if ("HWS_FOR_CRAY_PM_COUNTERS_ENABLED" IN_LIST HWS_COMPILE_DEFINITIONS)
+    list(APPEND HWS_PYTHON_BINDINGS_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/cray_pm_counters_hardware_sampler.cpp)
+endif ()
 
 # create pybind11 module
 set(HWS_PYTHON_BINDINGS_LIBRARY_NAME HardwareSampling)
@@ -63,6 +66,55 @@ pybind11_add_module(${HWS_PYTHON_BINDINGS_LIBRARY_NAME} ${HWS_PYTHON_BINDINGS_SO
 target_include_directories(${HWS_PYTHON_BINDINGS_LIBRARY_NAME} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/..)
 target_link_libraries(${HWS_PYTHON_BINDINGS_LIBRARY_NAME} PRIVATE ${HWS_LIBRARY_NAME})
 target_compile_definitions(${HWS_PYTHON_BINDINGS_LIBRARY_NAME} PRIVATE PYBIND11_DETAILED_ERROR_MESSAGES)
+
+if(HWS_MPI_SUPPORT_ACTIVE)
+    message(STATUS "MPI support enabled. Adding mpi4py include directory and linking against MPI.")
+    # Get mpi4py's C header location, simultaneously checking if mpi4py is importable in the current Python environment
+    execute_process(
+            COMMAND "${Python_EXECUTABLE}" -c
+            "import mpi4py, sys; sys.stdout.write(mpi4py.get_include())"
+            RESULT_VARIABLE HWS_MPI4PY_IMPORT_RESULT
+            OUTPUT_VARIABLE HWS_MPI4PY_INCLUDE_DIR
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
+
+    if(HWS_MPI4PY_IMPORT_RESULT)
+        message(FATAL_ERROR
+                "MPI support is enabled in hws (HWS_ENABLE_MPI_SUPPORT=AUTO/ON and MPI_FOUND) "
+                "but mpi4py is not importable in Python_EXECUTABLE='${Python_EXECUTABLE}'. "
+                "To fix this, either:\n"
+                "  1. Reinstall mpi4py in this environment  \n"
+                "  2. Disable Python bindings:               -DHWS_ENABLE_PYTHON_BINDINGS=OFF\n"
+                "  3. Disable MPI support:                   -DHWS_ENABLE_MPI_SUPPORT=OFF")
+    endif()
+
+    if(NOT EXISTS "${HWS_MPI4PY_INCLUDE_DIR}/mpi4py/mpi4py.h")
+        message(FATAL_ERROR
+                "mpi4py include path '${HWS_MPI4PY_INCLUDE_DIR}' does not contain mpi4py/mpi4py.h. "
+                "The mpi4py installation appears to be broken. "
+                "To fix this, either:\n"
+                "  1. Reinstall mpi4py in this environment  \n"
+                "  2. Disable Python bindings:               -DHWS_ENABLE_PYTHON_BINDINGS=OFF\n"
+                "  3. Disable MPI support:                   -DHWS_ENABLE_MPI_SUPPORT=OFF")
+    endif()
+
+    execute_process(
+            COMMAND "${Python_EXECUTABLE}" -c
+            "import mpi4py, sys; sys.stdout.write(mpi4py.__version__)"
+            OUTPUT_VARIABLE HWS_MPI4PY_VERSION
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
+    if(HWS_MPI4PY_VERSION VERSION_LESS "4.0")
+        message(FATAL_ERROR
+                "mpi4py>=4.0 is required but found ${HWS_MPI4PY_VERSION} in Python_EXECUTABLE='${Python_EXECUTABLE}'. "
+                "Upgrade mpi4py or disable python bindings.")
+    endif()
+
+    target_include_directories(${HWS_PYTHON_BINDINGS_LIBRARY_NAME} PRIVATE ${HWS_MPI4PY_INCLUDE_DIR})
+
+    # Propagate the same macro used on the C++ side into the Python module
+    target_compile_definitions(${HWS_PYTHON_BINDINGS_LIBRARY_NAME} PRIVATE HWS_MPI_SUPPORT_ENABLED)
+endif()
 
 include(GNUInstallDirs)
 # install Python bindings

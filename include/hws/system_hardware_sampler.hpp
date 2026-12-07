@@ -14,6 +14,7 @@
 #include "hws/event.hpp"             // hws::event
 #include "hws/hardware_sampler.hpp"  // hws::hardware_sampler
 #include "hws/sample_category.hpp"   // hws::sample_category
+#include "hws/utility.hpp"           // hws::detail::indent_lines
 
 #include <chrono>      // std::chrono::{milliseconds, steady_clock::time_point}
 #include <cstddef>     // std::size_t
@@ -21,6 +22,11 @@
 #include <memory>      // std::unique_ptr
 #include <string>      // std::string
 #include <vector>      // std::vector
+
+#if defined(HWS_MPI_SUPPORT_ENABLED)
+    #include "hws/mpi_sampling_mode.hpp"  // hws::mpi_sampling_mode
+    #include <mpi.h>                      // MPI_Comm
+#endif
 
 namespace hws {
 
@@ -41,6 +47,23 @@ class system_hardware_sampler {
      * @param[in] category the sample categories that are enabled for hardware sampling (default: all)
      */
     explicit system_hardware_sampler(std::chrono::milliseconds sampling_interval, sample_category category = sample_category::all);
+#if defined(HWS_MPI_SUPPORT_ENABLED)
+    /**
+     * @brief Construct hardware samplers with the default sampling interval and MPI support.
+     * @param[in] communicator the MPI communicator
+     * @param[in] mode the MPI sampling mode
+     * @param[in] category the sample categories that are enabled for hardware sampling (default: all)
+     */
+    explicit system_hardware_sampler(MPI_Comm communicator, mpi_sampling_mode mode, sample_category category = sample_category::all);
+    /**
+     * @brief Construct hardware samplers with the provided @p sampling_interval and MPI support.
+     * @param[in] communicator the MPI communicator
+     * @param[in] mode the MPI sampling mode
+     * @param[in] sampling_interval the used sampling interval
+     * @param[in] category the sample categories that are enabled for hardware sampling (default: all)
+     */
+    explicit system_hardware_sampler(MPI_Comm communicator, mpi_sampling_mode mode, std::chrono::milliseconds sampling_interval, sample_category category = sample_category::all);
+#endif
 
     /**
      * @brief Delete the copy-constructor.
@@ -68,10 +91,24 @@ class system_hardware_sampler {
      * @brief Start hardware sampling for all wrapped hardware samplers.
      */
     void start_sampling();
+#if defined(HWS_MPI_SUPPORT_ENABLED)
+    /**
+     * @brief Start hardware sampling for all wrapped hardware samplers. Executes an MPI barrier before starting sampling to synchronize all MPI ranks.
+     * @param[in] communicator the MPI communicator to use
+     */
+    void start_sampling(MPI_Comm communicator);
+#endif
     /**
      * @brief Stop hardware sampling for all wrapped hardware samplers.
      */
     void stop_sampling();
+#if defined(HWS_MPI_SUPPORT_ENABLED)
+    /**
+     * @brief Stop hardware sampling for all wrapped hardware samplers. Executes an MPI barrier after stopping sampling to synchronize all MPI ranks.
+     * @param[in] communicator the MPI communicator to use
+     */
+    void stop_sampling(MPI_Comm communicator);
+#endif
     /**
      * @brief Pause hardware sampling for all wrapped hardware samplers.
      */
@@ -175,6 +212,23 @@ class system_hardware_sampler {
      */
     void dump_yaml(const std::filesystem::path &filename) const;
 
+#if defined(HWS_MPI_SUPPORT_ENABLED)
+    /**
+     * @brief Let MPI rank 0 dump the hardware samples of all hardware samplers of all MPI ranks to the YAML file with @p filename.
+     * @param[in] filename the YAML file to append the hardware samples to
+     * @param[in] communicator the MPI communicator to use
+     */
+    void dump_yaml_global(const char *filename, MPI_Comm communicator) const;
+    /**
+     * @copydoc hws::system_hardware_sampler::dump_yaml_global(const char *) const
+     */
+    void dump_yaml_global(const std::string &filename, MPI_Comm communicator) const;
+    /**
+     * @copydoc hws::system_hardware_sampler::dump_yaml_global(const char *) const
+     */
+    void dump_yaml_global(const std::filesystem::path &filename, MPI_Comm communicator) const;
+#endif
+
     /**
      * @brief Return the hardware samples as YAML string.
      * @return the YAML content as string (`[[nodiscard]]`)
@@ -190,6 +244,39 @@ class system_hardware_sampler {
   private:
     /// The different hardware sampler for the current system.
     std::vector<std::unique_ptr<hardware_sampler>> samplers_;
+
+    /**
+     * Creates hardware samplers for all visible devices. Used by non-MPI class constructor.
+     * @param sampling_interval the used sampling interval
+     * @param category the sample category
+     */
+    void create_local_samplers(std::chrono::milliseconds sampling_interval, hws::sample_category category);
+
+    /**
+     * @brief Generate a best-effort YAML hint correlating each visible AMD/NVIDIA GPU device with a Cray
+     *        pm_counters `accel[i]` index, if `samplers_` holds both a `cray_pm_counters_hardware_sampler` and at
+     *        least one `gpu_amd_hardware_sampler`/`gpu_nvidia_hardware_sampler`.
+     * @details Marked UNVERIFIED because this is an ordinal *guess*, not a vendor-confirmed mapping: `accel[i]` is
+     *          assumed to number accelerators in ascending PCI bus address order among all physically present GPUs
+     *          of a given vendor - no HPE documentation defines this correspondence, so it must be confirmed
+     *          empirically (e.g. drive load on a single visible GPU and observe which `accel[i]_power` reacts)
+     *          before being relied upon for analysis; the generated YAML's own `note`/`verified` fields repeat this
+     *          caveat. Degrades gracefully (marks `topology_count_mismatch: true`, omits the guesses but still
+     *          reports the raw PCI bus IDs) if the discovered `accel` count doesn't match the physical GPU count for
+     *          that vendor, e.g. under a cgroup-isolated partial-node allocation.
+     * @return the YAML string, or an empty string if the prerequisites aren't met (backend(s) not compiled in, or
+     *         no pm_counters/AMD/NVIDIA GPU sampler present) (`[[nodiscard]]`)
+     */
+    [[nodiscard]] std::string device_correlation_hints_as_yaml_string() const;
+
+    /**
+     * @brief Return the YAML string of the single @p sampler (see `hws::hardware_sampler::as_yaml_string()`).
+     * @details For the `cray_pm_counters_hardware_sampler`, the `device_correlation_hints_as_yaml_string()` block
+     *          (if any) is appended, so the hints end up on the same level as that sampler's `version`, `events`, etc.
+     * @param[in] sampler the hardware sampler to return the YAML string for
+     * @return the YAML string (`[[nodiscard]]`)
+     */
+    [[nodiscard]] std::string sampler_as_yaml_string(const hardware_sampler &sampler) const;
 };
 
 }  // namespace hws

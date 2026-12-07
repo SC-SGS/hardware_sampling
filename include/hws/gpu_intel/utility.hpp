@@ -16,10 +16,16 @@
 #include "level_zero/ze_api.h"   // Level Zero runtime functions
 #include "level_zero/zes_api.h"  // Level Zero runtime functions
 
+#include <cstdint>     // std::uint32_t
+#include <optional>     // std::optional
 #include <stdexcept>    // std::runtime_error
 #include <string>       // std::string
 #include <string_view>  // std::string_view
 #include <vector>       // std::vector
+
+#if defined(HWS_MPI_SUPPORT_ENABLED)
+    #include "hws/visible_gpu_device.hpp"  // hws::detail::visible_gpu_device
+#endif
 
 namespace hws::detail {
 
@@ -74,6 +80,33 @@ namespace hws::detail {
  * @return the string representation (`[[nodiscard]]`)
  */
 [[nodiscard]] std::string memory_location_to_name(zes_mem_loc_t mem_loc);
+
+/**
+ * @brief Initialize Level Zero and return the (single) GPU driver handle. In contrast to `HWS_LEVEL_ZERO_ERROR_CHECK`, the result of
+ *        `zeInit`, `zeDriverGet` is **always** checked (independent of `HWS_ERROR_CHECKS_ENABLED`).
+ * @details If Level Zero can't be initialized (e.g., broken driver/kernel state, `ZE_RESULT_ERROR_UNINITIALIZED`) or no GPU driver exists, a warning
+ *          is printed to `std::cerr` (only for errors) and `std::nullopt` is returned, so that callers can skip the Intel backend instead of crashing.
+ * @throws std::runtime_error if more than one GPU driver has been found
+ * @return the GPU driver handle or `std::nullopt` if Level Zero is unusable (`[[nodiscard]]`)
+ */
+[[nodiscard]] std::optional<ze_driver_handle_t> get_gpu_driver();
+
+/**
+ * @brief Get the number of visible Intel GPU devices. Returns 0 (after a warning) if Level Zero is unusable, see get_gpu_driver().
+ * @return the number of visible Intel GPU devices (`[[nodiscard]]`)
+ */
+[[nodiscard]] std::uint32_t get_gpu_device_count();
+
+#if defined(HWS_MPI_SUPPORT_ENABLED)
+
+/**
+ * @brief creates a list of all visible Intel GPU devices
+ *
+ * @return a vector of all visible Intel GPU devices on the local node, each with its local index and physical ID
+ */
+[[nodiscard]] std::vector<visible_gpu_device> enumerate_local_intel_devices();
+
+#endif
 
 }  // namespace hws::detail
 

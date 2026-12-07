@@ -1,5 +1,5 @@
 [build-system]
-requires = ["scikit-build-core"]
+requires = ["scikit-build-core", "pybind11>=2.13.1", "mpi4py>=4"]
 build-backend = "scikit_build_core.build"
 # set the necessary CMake build options
 [tool.scikit-build]
@@ -14,13 +14,15 @@ cmake.args = [
 sdist.exclude = ["build*/", "dist/", "docs/html/", ".github", "examples", "install", ".clang*", ".clion*", ".gitignore"]
 # project specific metadata
 [project]
-name = "hardware_sampling"
-version = "1.1.1"
+name = "hws-sampler"
+version = "1.2.0"
 description = "hws - Hardware Sampling for GPUs and CPUs (e.g., clock frequencies, memory consumption, temperatures, or energy draw)"
 readme = "README.md"
 license = { file = "LICENSE" }
 authors = [
-    { name = "Marcel Breyer" }
+    { name = "Marcel Breyer" },
+    { name = "Alexander Van Craen" },
+    { name = "Tim Thüring" }
 ]
 maintainers = [
     { name = "University of Stuttgart IPVS - SC", email = "sc@ipvs.uni-stuttgart.de" }
@@ -36,6 +38,10 @@ classifiers = [
     "Programming Language :: C++",
     "Programming Language :: Python :: 3"
 ]
+# runtime dependencies
+# mpi4py is needed at build time (C headers) and at import time if hws was built with MPI support;
+# whether MPI is found is only known after CMake ran, hence it is always required
+dependencies = ["mpi4py>=4"]
 # project specific URLs
 [project.urls]
 documentation = "https://sc-sgs.github.io/hardware_sampling/"

@@ -7,8 +7,12 @@
 
 #include "hws/utility.hpp"
 
+#include "fmt/format.h"  // fmt::format
+
 #include <algorithm>    // std::min, std::transform, std::all_of
 #include <cctype>       // std::tolower, std::isdigit
+#include <cstdint>      // std::uint32_t
+#include <sstream>      // std::stringstream
 #include <string>       // std::string
 #include <string_view>  // std::string_view
 #include <vector>       // std::vector
@@ -59,6 +63,25 @@ std::vector<std::string_view> split(const std::string_view str, const char delim
 
 bool is_integer(std::string_view str) {
     return std::all_of(str.cbegin(), str.cend(), [](const char c) { return std::isdigit(static_cast<unsigned char>(c)); });
+}
+
+std::string indent_lines(const std::string &text, const std::string_view prefix) {
+    std::stringstream ss{ text };
+
+    std::string line;
+    std::string out;
+
+    while (std::getline(ss, line)) {
+        out += prefix;
+        out += line;
+        out += '\n';
+    }
+
+    return out;
+}
+
+std::string format_pci_bus_id(const std::uint32_t domain, const std::uint32_t bus, const std::uint32_t device) {
+    return fmt::format("{:04x}:{:02x}:{:02x}.0", domain, bus, device);
 }
 
 }  // namespace hws::detail

@@ -14,6 +14,7 @@
 
 #include "hws/event.hpp"
 #include "hws/hardware_sampler.hpp"
+#include "hws/mpi_sampling_mode.hpp"
 #include "hws/sample_category.hpp"
 #include "hws/system_hardware_sampler.hpp"
 #include "hws/version.hpp"
@@ -36,6 +37,11 @@
 #if defined(HWS_FOR_INTEL_GPUS_ENABLED)
     #include "hws/gpu_intel/hardware_sampler.hpp"
     #include "hws/gpu_intel/level_zero_samples.hpp"
+#endif
+
+#if defined(HWS_FOR_CRAY_PM_COUNTERS_ENABLED)
+    #include "hws/cray_pm_counters/hardware_sampler.hpp"
+    #include "hws/cray_pm_counters/pm_counters_samples.hpp"
 #endif
 
 #endif  // HWS_CORE_HPP_

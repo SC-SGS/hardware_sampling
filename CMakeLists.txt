@@ -7,7 +7,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 project("hws - Hardware Sampling for GPUs and CPUs"
-        VERSION 1.1.1
+        VERSION 1.2.0
         LANGUAGES CXX
         DESCRIPTION "Hardware sampling (e.g., clock frequencies, memory consumption, temperatures, or energy draw) for CPUs and GPUS.")
 
@@ -25,7 +25,7 @@ add_library(${HWS_LIBRARY_NAME} SHARED ${HWS_SOURCES})
 add_library(hws::hws ALIAS ${HWS_LIBRARY_NAME})
 
 # set install target
-set(HWS_TARGETS_TO_INSTALL )
+set(HWS_TARGETS_TO_INSTALL)
 
 # use C++17
 target_compile_features(${HWS_LIBRARY_NAME} PUBLIC cxx_std_17)
@@ -148,6 +148,54 @@ endif ()
 
 
 ####################################################################################################################
+##                                  Cray/HPE node power sampling via pm_counters                                  ##
+####################################################################################################################
+set(HWS_ENABLE_CRAY_PM_COUNTERS_SAMPLING AUTO CACHE STRING "Enable sampling of node power/energy via Cray's /sys/cray/pm_counters interface.")
+set_property(CACHE HWS_ENABLE_CRAY_PM_COUNTERS_SAMPLING PROPERTY STRINGS AUTO ON OFF)
+if (HWS_ENABLE_CRAY_PM_COUNTERS_SAMPLING MATCHES "AUTO" OR HWS_ENABLE_CRAY_PM_COUNTERS_SAMPLING)
+    add_subdirectory(src/hws/cray_pm_counters)
+else ()
+    message(STATUS "Hardware sampling via Cray pm_counters disabled!")
+endif ()
+
+
+####################################################################################################################
+##                                               enable MPI support                                               ##
+####################################################################################################################
+set(HWS_ENABLE_MPI_SUPPORT AUTO CACHE STRING "Enable MPI support.")
+set_property(CACHE HWS_ENABLE_MPI_SUPPORT PROPERTY STRINGS AUTO ON OFF)
+# Default: assume MPI support inactive
+set(HWS_MPI_SUPPORT_ACTIVE FALSE CACHE BOOL "MPI support enabled in core library")
+
+if (HWS_ENABLE_MPI_SUPPORT MATCHES "AUTO" OR HWS_ENABLE_MPI_SUPPORT)
+    # try finding MPI
+    find_package(MPI QUIET)
+
+    # check if MPI could be found
+    if (NOT MPI_FOUND)
+        if (HWS_ENABLE_MPI_SUPPORT MATCHES "ON")
+            message(SEND_ERROR "Cannot find MPI but MPI support was explicitly requested!")
+        else ()
+            message(STATUS "Cannot find MPI. MPI support disabled.")
+        endif ()
+    else ()
+        message(STATUS "Enable MPI support (${MPI_CXX_VERSION}).")
+
+        # link against necessary libraries
+        target_link_libraries(${HWS_LIBRARY_NAME} PUBLIC MPI::MPI_CXX)
+
+        # add compile definition
+        target_compile_definitions(${HWS_LIBRARY_NAME} PUBLIC HWS_MPI_SUPPORT_ENABLED)
+
+        # Expose that MPI is really enabled for the Python bindings (and potentially other submodules) via a cache variable.
+        set(HWS_MPI_SUPPORT_ACTIVE TRUE CACHE BOOL "MPI support enabled in core library" FORCE)
+
+        target_sources(${HWS_LIBRARY_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/hws/mpi_utility.cpp)
+    endif ()
+endif ()
+
+
+####################################################################################################################
 ##                                             enable Python bindings                                             ##
 ####################################################################################################################
 option(HWS_ENABLE_PYTHON_BINDINGS "Build language bindings for Python." ON)
@@ -162,6 +210,16 @@ endif ()
 option(HWS_ENABLE_DOCUMENTATION "Add documentation using Doxygen." OFF)
 if (HWS_ENABLE_DOCUMENTATION)
     add_subdirectory(docs)
+endif ()
+
+
+########################################################################################################################
+##                                                    add tests                                                      ##
+########################################################################################################################
+option(HWS_ENABLE_TESTING "Build simple regression tests (run via 'ctest')." OFF)
+if (HWS_ENABLE_TESTING)
+    enable_testing()
+    add_subdirectory(tests)
 endif ()
 
 
