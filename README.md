@@ -27,7 +27,7 @@ Dependencies based on the hardware to sample:
 - if an AMD GPU should be targeted: AMD's ROCm SMI library [
   `rocm_smi_lib`](https://rocm.docs.amd.com/projects/rocm_smi_lib/en/latest/doxygen/html/modules.html)
 - if an Intel GPU should be targeted: Intel's [
-  `Level Zero library`](https://spec.oneapi.io/level-zero/latest/core/INTRO.html)
+  `Level Zero library`](https://oneapi-src.github.io/level-zero-spec/level-zero/latest/index.html)
 
 ### Building hws
 
