@@ -66,7 +66,7 @@ Dependencies based on the hardware to sample:
 - if an AMD GPU should be targeted: AMD's ROCm SMI library [
   `rocm_smi_lib`](https://rocm.docs.amd.com/projects/rocm_smi_lib/en/latest/doxygen/html/modules.html)
 - if an Intel GPU should be targeted: Intel's [
-  `Level Zero library`](https://spec.oneapi.io/level-zero/latest/core/INTRO.html)
+  `Level Zero library`](https://oneapi-src.github.io/level-zero-spec/level-zero/latest/index.html)
 - if whole-node power/energy should be sampled via Cray/HPE's `pm_counters`: no additional library - only a Linux
   system exposing `/sys/cray/pm_counters` (checked at runtime, so the build host and target host may differ, e.g.
   when cross-compiling on a login node for execution on a compute node)
