@@ -1,5 +1,5 @@
 [build-system]
-requires = ["scikit-build-core", "mpi4py>=4"]
+requires = ["scikit-build-core", "pybind11>=2.13.1", "mpi4py>=4"]
 build-backend = "scikit_build_core.build"
 # set the necessary CMake build options
 [tool.scikit-build]
@@ -14,7 +14,7 @@ cmake.args = [
 sdist.exclude = ["build*/", "dist/", "docs/html/", ".github", "examples", "install", ".clang*", ".clion*", ".gitignore"]
 # project specific metadata
 [project]
-name = "hardware_sampling"
+name = "hws-sampler"
 version = "1.2.0"
 description = "hws - Hardware Sampling for GPUs and CPUs (e.g., clock frequencies, memory consumption, temperatures, or energy draw)"
 readme = "README.md"
