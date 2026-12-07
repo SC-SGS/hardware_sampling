@@ -15,6 +15,8 @@
 #include <cstddef>      // std::size_t
 #include <cstdint>      // std::uint32_t
 #include <cstdio>       // snprintf
+#include <iostream>     // std::cerr, std::endl
+#include <optional>     // std::optional, std::nullopt
 #include <stdexcept>    // std::runtime_error
 #include <string>       // std::string
 #include <string_view>  // std::string_view
@@ -25,6 +27,50 @@
 #endif
 
 namespace hws::detail {
+
+std::optional<ze_driver_handle_t> get_gpu_driver() {
+    // init level zero driver; always checked, a failing zeInit would otherwise lead to a null driver handle and a crash in zeDeviceGet
+    if (const ze_result_t errc = zeInit(ZE_INIT_FLAG_GPU_ONLY); errc != ZE_RESULT_SUCCESS) {
+        std::cerr << fmt::format("Warning: Level Zero initialization failed ({}), skipping Intel GPU sampling!", to_result_string(errc)) << std::endl;
+        return std::nullopt;
+    }
+
+    // discover the number of drivers
+    std::uint32_t driver_count{ 0 };
+    if (const ze_result_t errc = zeDriverGet(&driver_count, nullptr); errc != ZE_RESULT_SUCCESS) {
+        std::cerr << fmt::format("Warning: Level Zero driver discovery failed ({}), skipping Intel GPU sampling!", to_result_string(errc)) << std::endl;
+        return std::nullopt;
+    }
+    if (driver_count == 0) {
+        return std::nullopt;  // no GPU driver -> no Intel GPUs
+    }
+
+    // check if only the single GPU driver has been found
+    if (driver_count > 1) {
+        throw std::runtime_error{ fmt::format("Found too many GPU drivers ({})!", driver_count) };
+    }
+
+    // get the GPU driver
+    ze_driver_handle_t driver{};
+    if (const ze_result_t errc = zeDriverGet(&driver_count, &driver); errc != ZE_RESULT_SUCCESS || driver == nullptr) {
+        std::cerr << fmt::format("Warning: Level Zero driver query failed ({}), skipping Intel GPU sampling!", to_result_string(errc)) << std::endl;
+        return std::nullopt;
+    }
+    return driver;
+}
+
+std::uint32_t get_gpu_device_count() {
+    const std::optional<ze_driver_handle_t> driver = get_gpu_driver();
+    if (!driver.has_value()) {
+        return 0;
+    }
+    std::uint32_t device_count{ 0 };
+    if (const ze_result_t errc = zeDeviceGet(driver.value(), &device_count, nullptr); errc != ZE_RESULT_SUCCESS) {
+        std::cerr << fmt::format("Warning: Level Zero device discovery failed ({}), skipping Intel GPU sampling!", to_result_string(errc)) << std::endl;
+        return 0;
+    }
+    return device_count;
+}
 
 std::vector<std::string> property_flags_to_vector(const ze_device_property_flags_t flags) {
     std::vector<std::string> string_flags{};
@@ -265,21 +311,12 @@ namespace {
 [[nodiscard]] std::vector<visible_gpu_device> enumerate_local_intel_devices() {
     std::vector<visible_gpu_device> out;
 
-    // init level zero driver
-    HWS_LEVEL_ZERO_ERROR_CHECK(zeInit(ZE_INIT_FLAG_GPU_ONLY))
-
-    // discover the number of drivers
-    std::uint32_t driver_count{ 0 };
-    HWS_LEVEL_ZERO_ERROR_CHECK(zeDriverGet(&driver_count, nullptr))
-
-    // check if only the single GPU driver has been found
-    if (driver_count > 1) {
-        throw std::runtime_error{ fmt::format("Found too many GPU drivers ({})!", driver_count) };
+    // get the GPU driver (empty if Level Zero is unusable -> no Intel GPUs visible)
+    const std::optional<ze_driver_handle_t> maybe_driver = get_gpu_driver();
+    if (!maybe_driver.has_value()) {
+        return out;
     }
-
-    // get the GPU driver
-    ze_driver_handle_t driver{};
-    HWS_LEVEL_ZERO_ERROR_CHECK(zeDriverGet(&driver_count, &driver));
+    const ze_driver_handle_t driver = maybe_driver.value();
 
     // Discover devices for this driver
     std::uint32_t device_count = 0;

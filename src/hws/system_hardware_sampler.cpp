@@ -31,7 +31,7 @@
 #endif
 #if defined(HWS_FOR_INTEL_GPUS_ENABLED)
     #include "hws/gpu_intel/hardware_sampler.hpp"  // hws::gpu_intel_hardware_sampler
-    #include "hws/gpu_intel/utility.hpp"           // HWS_LEVEL_ZERO_ERROR_CHECK
+    #include "hws/gpu_intel/utility.hpp"           // hws::detail::get_gpu_device_count
 #endif
 
 #include "fmt/format.h"  // fmt::format
@@ -454,25 +454,8 @@ void system_hardware_sampler::create_local_samplers(std::chrono::milliseconds sa
 #endif
 #if defined(HWS_FOR_INTEL_GPUS_ENABLED)
     {
-        // init level zero driver
-        HWS_LEVEL_ZERO_ERROR_CHECK(zeInit(ZE_INIT_FLAG_GPU_ONLY))
-
-        // discover the number of drivers
-        std::uint32_t driver_count{ 0 };
-        HWS_LEVEL_ZERO_ERROR_CHECK(zeDriverGet(&driver_count, nullptr))
-
-        // check if only the single GPU driver has been found
-        if (driver_count > 1) {
-            throw std::runtime_error{ fmt::format("Found too many GPU drivers ({})!", driver_count) };
-        }
-
-        // get the GPU driver
-        ze_driver_handle_t driver{};
-        HWS_LEVEL_ZERO_ERROR_CHECK(zeDriverGet(&driver_count, &driver))
-
-        // get all GPUs for the current driver
-        std::uint32_t device_count{ 0 };
-        HWS_LEVEL_ZERO_ERROR_CHECK(zeDeviceGet(driver, &device_count, nullptr))
+        // a failing Level Zero initialization (always checked) only skips the Intel backend, so that all other backends stay usable
+        const std::uint32_t device_count = detail::get_gpu_device_count();
         for (std::uint32_t device = 0; device < device_count; ++device) {
             samplers_.push_back(std::make_unique<gpu_intel_hardware_sampler>(static_cast<std::size_t>(device), sampling_interval, category));
         }
