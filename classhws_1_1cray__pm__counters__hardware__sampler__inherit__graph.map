@@ -1,0 +1,5 @@
+<map id="hws::cray_pm_counters_hardware_sampler" name="hws::cray_pm_counters_hardware_sampler">
+<area shape="rect" id="Node000001" title="A hardware sampler for whole&#45;node power/energy using Cray/HPE&#39;s /sys/cray/pm_counters sysfs interface..." alt="" coords="6,81,181,126"/>
+<area shape="rect" id="Node000002" href="$classhws_1_1hardware__sampler.html" title="The base class for all specialized hardware samplers." alt="" coords="5,5,182,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="95,47,96,81,91,79,92,51"/>
+</map>

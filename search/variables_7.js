@@ -1,5 +1,6 @@
 var searchData=
 [
-  ['patch_0',['patch',['../version_8hpp.html#aebb8507d57efc0fbe05a788eb3d8ef4b',1,'hws::version']]],
-  ['power_5fsamples_5f_1',['power_samples_',['../classhws_1_1cpu__hardware__sampler.html#afa89c52cd1b1e905c63cb8786572d8dc',1,'hws::cpu_hardware_sampler::power_samples_'],['../classhws_1_1gpu__amd__hardware__sampler.html#ab4e9bfc6a4b48269bec7de4cfd3edc88',1,'hws::gpu_amd_hardware_sampler::power_samples_'],['../classhws_1_1gpu__intel__hardware__sampler.html#a2ab456bdda1099c9bfa5aded454a5b2e',1,'hws::gpu_intel_hardware_sampler::power_samples_'],['../classhws_1_1gpu__nvidia__hardware__sampler.html#a1238bfbd5b499db03182c235721fa20a',1,'hws::gpu_nvidia_hardware_sampler::power_samples_']]]
+  ['major_0',['major',['../version_8hpp.html#a0e82b2fd1505bd96752842cd106ca1ca',1,'hws::version']]],
+  ['memory_5fsamples_5f_1',['memory_samples_',['../classhws_1_1cpu__hardware__sampler.html#af1d51a16067ceedb97a1e26f5edff94a',1,'hws::cpu_hardware_sampler::memory_samples_'],['../classhws_1_1gpu__amd__hardware__sampler.html#a958b33443bc9f29e68821ca899521c6f',1,'hws::gpu_amd_hardware_sampler::memory_samples_'],['../classhws_1_1gpu__intel__hardware__sampler.html#a3644ec62388d832b65b0a7447a2eee30',1,'hws::gpu_intel_hardware_sampler::memory_samples_'],['../classhws_1_1gpu__nvidia__hardware__sampler.html#affe0926200e7f41425f3a65a6b23bfb9',1,'hws::gpu_nvidia_hardware_sampler::memory_samples_']]],
+  ['minor_2',['minor',['../version_8hpp.html#aa69096cf870fd763af12720b1aa050f2',1,'hws::version']]]
 ];

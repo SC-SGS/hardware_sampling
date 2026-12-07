@@ -2,6 +2,7 @@ var annotated_dup =
 [
     [ "hws", null, [
       [ "detail", null, [
+        [ "pm_counter_reading", "structhws_1_1detail_1_1pm__counter__reading.html", "structhws_1_1detail_1_1pm__counter__reading" ],
         [ "level_zero_device_handle", "classhws_1_1detail_1_1level__zero__device__handle.html", "classhws_1_1detail_1_1level__zero__device__handle" ],
         [ "nvml_device_handle", "classhws_1_1detail_1_1nvml__device__handle.html", "classhws_1_1detail_1_1nvml__device__handle" ],
         [ "is_vector", "structhws_1_1detail_1_1is__vector.html", null ],
@@ -15,6 +16,9 @@ var annotated_dup =
       [ "cpu_gfx_samples", "classhws_1_1cpu__gfx__samples.html", "classhws_1_1cpu__gfx__samples" ],
       [ "cpu_idle_states_samples", "classhws_1_1cpu__idle__states__samples.html", "classhws_1_1cpu__idle__states__samples" ],
       [ "cpu_hardware_sampler", "classhws_1_1cpu__hardware__sampler.html", "classhws_1_1cpu__hardware__sampler" ],
+      [ "cray_pm_counters_hardware_sampler", "classhws_1_1cray__pm__counters__hardware__sampler.html", "classhws_1_1cray__pm__counters__hardware__sampler" ],
+      [ "cray_pm_counters_general_samples", "classhws_1_1cray__pm__counters__general__samples.html", "classhws_1_1cray__pm__counters__general__samples" ],
+      [ "cray_pm_counters_power_samples", "classhws_1_1cray__pm__counters__power__samples.html", "classhws_1_1cray__pm__counters__power__samples" ],
       [ "event", "structhws_1_1event.html", "structhws_1_1event" ],
       [ "gpu_amd_hardware_sampler", "classhws_1_1gpu__amd__hardware__sampler.html", "classhws_1_1gpu__amd__hardware__sampler" ],
       [ "rocm_smi_general_samples", "classhws_1_1rocm__smi__general__samples.html", "classhws_1_1rocm__smi__general__samples" ],

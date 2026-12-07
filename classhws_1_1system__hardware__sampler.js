@@ -31,5 +31,8 @@ var classhws_1_1system__hardware__sampler =
     [ "dump_yaml", "classhws_1_1system__hardware__sampler.html#af3b9e6a8928692b4804fb9b88baf1df7", null ],
     [ "as_yaml_string", "classhws_1_1system__hardware__sampler.html#ae6ef7225fcd1dcdcdb977ba34c8f5ee5", null ],
     [ "samples_only_as_yaml_string", "classhws_1_1system__hardware__sampler.html#aa534c24764f7f5b7da5d549c885c5ce3", null ],
+    [ "create_local_samplers", "classhws_1_1system__hardware__sampler.html#acbc50537967df17ef10c9f119f979212", null ],
+    [ "device_correlation_hints_as_yaml_string", "classhws_1_1system__hardware__sampler.html#a10ea2716af2671d87f54071bbfbc4e07", null ],
+    [ "sampler_as_yaml_string", "classhws_1_1system__hardware__sampler.html#a8c11767be82285cbcc3771257487b633", null ],
     [ "samplers_", "classhws_1_1system__hardware__sampler.html#a92b0787136b9e8e47f1c23063c21814f", null ]
 ];

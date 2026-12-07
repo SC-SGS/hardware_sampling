@@ -33,7 +33,7 @@ MathJax.Hub.Config({
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">hws - Hardware Sampling for GPUs and CPUs<span id="projectnumber">&#160;1.1.1</span>
+   <div id="projectname">hws - Hardware Sampling for GPUs and CPUs<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">Hardware sampling (e.g., clock frequencies, memory consumption, temperatures, or energy draw) for CPUs and GPUS.</div>
   </td>
@@ -100,10 +100,32 @@ $(function(){initNavTree('index.html','',''); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md_README"></a></p>
-<p>The Hardware Sampling (hws) library can be used to track hardware performance like clock frequency, memory usage, temperatures, or power draw. It currently supports CPUs as well as GPUs from NVIDIA, AMD, and Intel.</p>
+<p>[<img src="https://img.shields.io/github/license/SC-SGS/hardware_sampling" alt="License: MIT" class="inline"/>](LICENSE) <a href="https://sc-sgs.github.io/hardware_sampling/"><img src="https://img.shields.io/badge/docs-Doxygen-blue" alt="Documentation" class="inline"/></a></p>
+<p>The Hardware Sampling (hws) library can be used to track hardware performance like clock frequency, memory usage, temperatures, or power draw. It currently supports CPUs as well as GPUs from NVIDIA, AMD, and Intel, and, on Cray/HPE systems, whole-node power/energy via the <span class="tt">/sys/cray/pm_counters</span> sysfs interface.</p>
+<p><a href="https://sc-sgs.github.io/hardware_sampling/">Documentation</a> · Quickstart · Getting Started · Available samples · Visualizer</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Features</h1>
+<ul>
+<li>C++17 library with Python bindings</li>
+<li>Samples clock frequencies, power draw, energy, memory usage, and temperatures of CPUs and NVIDIA (NVML), AMD (ROCm SMI), and Intel (Level Zero) GPUs, as well as Cray/HPE <span class="tt">pm_counters</span></li>
+<li>Events (<span class="tt">add_event</span>) to mark program phases in the recorded data</li>
+<li>Optional MPI support: sample every rank or each node's devices exactly once</li>
+<li>YAML output, which can be turned into interactive HTML reports with <a href="https://github.com/SC-SGS/hws_visualizer">hws_visualizer</a></li>
+</ul>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+Quickstart</h1>
+<div class="fragment"><div class="line">pip install hws-sampler</div>
+</div><!-- fragment --><div class="fragment"><div class="line"><span class="keyword">import</span> HardwareSampling <span class="keyword">as</span> hws</div>
+<div class="line"> </div>
+<div class="line">sampler = hws.CpuHardwareSampler()  <span class="comment"># or, e.g., hws.GpuNvidiaHardwareSampler()</span></div>
+<div class="line">sampler.start()</div>
+<div class="line"><span class="comment"># ... your workload ...</span></div>
+<div class="line">sampler.stop()</div>
+<div class="line">sampler.dump_yaml(<span class="stringliteral">&quot;track.yaml&quot;</span>)</div>
+</div><!-- fragment --><p>The <span class="tt">pip</span> installation builds the package from source and only supports the hardware whose vendor libraries were found during the installation, see Installing via pip. A more complete example including a plot can be found below.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Getting Started</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
 Dependencies</h2>
 <p>General dependencies:</p>
 <ul>
@@ -117,19 +139,24 @@ Dependencies</h2>
 <li>if an NVIDIA GPU should be targeted: NVIDIA's Management Library <a href="https://docs.nvidia.com/deploy/nvml-api/"><span class="tt">NVML</span></a></li>
 <li>if an AMD GPU should be targeted: AMD's ROCm SMI library <a href="https://rocm.docs.amd.com/projects/rocm_smi_lib/en/latest/doxygen/html/modules.html"><span class="tt">rocm_smi_lib</span></a></li>
 <li>if an Intel GPU should be targeted: Intel's <a href="https://oneapi-src.github.io/level-zero-spec/level-zero/latest/index.html"><span class="tt">Level Zero library</span></a></li>
+<li>if whole-node power/energy should be sampled via Cray/HPE's <span class="tt">pm_counters</span>: no additional library - only a Linux system exposing <span class="tt">/sys/cray/pm_counters</span> (checked at runtime, so the build host and target host may differ, e.g. when cross-compiling on a login node for execution on a compute node)</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
 Building hws</h2>
 <p>To download the hardware sampling use:</p>
 <div class="fragment"><div class="line">git clone git@github.com:SC-SGS/hardware_sampling.git</div>
-<div class="line">cd hardware_sampling </div>
+<div class="line">cd hardware_sampling</div>
 </div><!-- fragment --><p>Building the library can be done using the normal CMake approach:</p>
-<div class="fragment"><div class="line">mkdir build &amp;&amp; cd build </div>
-<div class="line">cmake -DCMAKE_BUILD_TYPE=Release [optional_options] .. </div>
+<div class="fragment"><div class="line">mkdir build &amp;&amp; cd build</div>
+<div class="line">cmake -DCMAKE_BUILD_TYPE=Release [optional_options] ..</div>
 <div class="line">cmake --build . -j</div>
-</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md6"></a>
 Optional CMake Options</h3>
 <p>The <span class="tt">[optional_options]</span> can be one or multiple of:</p>
+<details >
+<summary >
+Show all options</summary>
+<p></p>
 <ul>
 <li><span class="tt">HWS_ENABLE_CPU_SAMPLING=ON|OFF|AUTO</span> (default: <span class="tt">AUTO</span>):<ul>
 <li><span class="tt">ON</span>: check whether CPU information can be sampled and fail if this is not the case</li>
@@ -149,17 +176,39 @@ Optional CMake Options</h3>
 <li><span class="tt">OFF</span>: do not check whether AMD GPU information can be sampled</li>
 </ul>
 </li>
+<li><span class="tt">HWS_AMD_GPU_ENERGY_SOURCE=AUTO|COUNTER|INTEGRATED</span> (default: <span class="tt">AUTO</span>): the source of the AMD GPU <span class="tt">power_total_energy_consumption</span> (ROCm SMI's energy counter can't be queried in parallel by multiple AMD GPU samplers)<ul>
+<li><span class="tt">AUTO</span>: integrate the energy from <span class="tt">power_usage</span> if more than one AMD GPU sampler exists, otherwise use ROCm SMI's energy counter; if MPI support is enabled, always integrate the energy from <span class="tt">power_usage</span> (multiple MPI ranks on the same node may each own AMD GPU samplers)</li>
+<li><span class="tt">COUNTER</span>: always use ROCm SMI's energy counter, even if multiple AMD GPU samplers query it in parallel</li>
+<li><span class="tt">INTEGRATED</span>: always integrate the energy from <span class="tt">power_usage</span></li>
+</ul>
+</li>
 <li><span class="tt">HWS_ENABLE_GPU_INTEL_SAMPLING=ON|OFF|AUTO</span> (default: <span class="tt">AUTO</span>):<ul>
 <li><span class="tt">ON</span>: check whether Intel GPU information can be sampled and fail if this is not the case</li>
 <li><span class="tt">AUTO</span>: check whether Intel GPU information can be sampled but <b>do not</b> fail if this is not the case</li>
 <li><span class="tt">OFF</span>: do not check whether Intel GPU information can be sampled</li>
 </ul>
 </li>
+<li><p class="startli"><span class="tt">HWS_ENABLE_CRAY_PM_COUNTERS_SAMPLING=ON|OFF|AUTO</span> (default: <span class="tt">AUTO</span>):</p><ul>
+<li><span class="tt">ON</span>: enable sampling of node power/energy via Cray/HPE's <span class="tt">/sys/cray/pm_counters</span> and fail if the build system is not Linux</li>
+<li><span class="tt">AUTO</span>: enable sampling via <span class="tt">/sys/cray/pm_counters</span> on Linux, but <b>do not</b> fail if this is not the case</li>
+<li><span class="tt">OFF</span>: do not enable sampling via <span class="tt">/sys/cray/pm_counters</span></li>
+</ul>
+<p class="startli"><b>Note:</b> whether <span class="tt">/sys/cray/pm_counters</span> actually exists is only checked at runtime, so the backend is compiled in on every Linux system (e.g. when building on a login node for execution on a compute node).</p>
+</li>
 <li><span class="tt">HWS_ENABLE_ERROR_CHECKS=ON|OFF</span> (default: <span class="tt">OFF</span>): enable sanity checks during hardware sampling, may be problematic with smaller sample intervals</li>
 <li><span class="tt">HWS_SAMPLING_INTERVAL=100ms</span> (default: <span class="tt">100ms</span>): set the sampling interval in milliseconds</li>
+<li><span class="tt">HWS_TURBOSTAT_INTERVAL=1</span> (default: <span class="tt">0.001</span>, kept for backwards compatibility): set the interval in seconds (<span class="tt">"sec.subsec"</span>) that <span class="tt">turbostat</span> itself measures over for a single CPU power/frequency sample (passed directly to <span class="tt">turbostat</span>'s own <span class="tt">-i</span> flag). <b>Important:</b> very short values have been observed to produce physically implausible readings (multi-kW package power, multi-GHz core clocks) on heavily loaded, many-core machines, especially with older <span class="tt">turbostat</span> builds. <b>Note:</b> if this value is larger than <span class="tt">HWS_SAMPLING_INTERVAL</span>, the <span class="tt">turbostat</span> backend dominates and the achieved CPU sampling cadence will be closer to <span class="tt">HWS_TURBOSTAT_INTERVAL</span> than to <span class="tt">HWS_SAMPLING_INTERVAL</span> &ndash; a warning is printed at runtime (once per <span class="tt">cpu_hardware_sampler</span> instance) if this is the case.</li>
 <li><span class="tt">HWS_ENABLE_PYTHON_BINDINGS=ON|OFF</span> (default: <span class="tt">ON</span>): enable Python bindings</li>
+<li><span class="tt">HWS_ENABLE_MPI_SUPPORT=ON|OFF|AUTO</span> (default: <span class="tt">AUTO</span>):<ul>
+<li><span class="tt">ON</span>: check whether MPI is available and fail if this is not the case</li>
+<li><span class="tt">AUTO</span>: check whether MPI is available but <b>do not</b> fail if this is not the case</li>
+<li><span class="tt">OFF</span>: do not check whether MPI is available</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
+</li>
+</ul>
+<p></p>
+</details>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md7"></a>
 Installing via CMake</h2>
 <p>The library supports the <span class="tt">install</span> target:</p>
 <div class="fragment"><div class="line">cmake --install . --prefix &quot;/home/myuser/installdir&quot;</div>
@@ -169,16 +218,31 @@ Installing via CMake</h2>
 <div class="line">export CPLUS_INCLUDE_PATH=${CMAKE_INSTALL_PREFIX}/include:${CPLUS_INCLUDE_PATH}</div>
 <div class="line">export PYTHONPATH=${CMAKE_INSTALL_PREFIX}/lib:${CMAKE_INSTALL_PREFIX}/lib64:${PYTHONPATH}</div>
 </div><!-- fragment --><p><b>Note:</b> when using Intel GPUs, the <span class="tt">CMAKE_MODULE_PATH</span> should be updated to point to our <span class="tt">cmake</span> directory containing the <span class="tt">Findlevel_zero.cmake</span> file and <span class="tt">export ZES_ENABLE_SYSMAN=1</span> should be set.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md6"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md8"></a>
 Installing via pip</h2>
 <p>The library is also available via pip:</p>
-<div class="fragment"><div class="line">pip install hardware-sampling</div>
-</div><!-- fragment --><p>This pip install behaves <b>as if</b> no additional CMake options were provided. This means that only the hardware is supported for which the respective vendor libraries was available at the point of the <span class="tt">pip install hardware-sampling</span> invocation.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md7"></a>
+<div class="fragment"><div class="line">pip install hws-sampler</div>
+</div><!-- fragment --><p>This pip install behaves <b>as if</b> no additional CMake options were provided. This means that only the hardware is supported for which the respective vendor libraries was available at the point of the <span class="tt">pip install hws-sampler</span> invocation. The same applies to MPI: if MPI is found during the installation, the Python bindings are built with MPI support. Therefore, <span class="tt">mpi4py&gt;=4</span> is always installed as a dependency (and used for building the bindings), even if no MPI is available. When installing with <span class="tt">--no-build-isolation</span>, <span class="tt">mpi4py&gt;=4</span> must already be installed in the used Python environment if MPI is found, otherwise, disable MPI support via <span class="tt">pip install . -C cmake.define.HWS_ENABLE_MPI_SUPPORT=OFF</span>. If the <span class="tt">fmt</span> library is not installed, it is downloaded from GitHub during the installation, i.e., an internet connection is required (e.g., run <span class="tt">pip install</span> on a login node instead of a compute node).</p>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md9"></a>
+GPU support with pip</h3>
+<p>The vendor libraries are detected at build time, so they must be visible to CMake during <span class="tt">pip install</span>. Run <span class="tt">pip install -v</span> and check the CMake output for lines like <span class="tt">Cannot find NVML</span>, <span class="tt">Cannot find ROCm SMI</span>, or <span class="tt">Cannot find Level Zero</span>.</p>
+<ul>
+<li><b>NVIDIA:</b> the CUDA toolkit (NVML) must be available during the installation, e.g., by loading the corresponding module or by adding the toolkit to <span class="tt">CMAKE_PREFIX_PATH</span>. Since the CUDA runtime is linked dynamically, it must also be found at runtime, otherwise <span class="tt">import HardwareSampling</span> fails with an error like <span class="tt">libcudart.so.&lt;version&gt;: cannot open shared object file</span>.</li>
+<li><b>AMD:</b> if ROCm SMI and HIP are not installed in a default location, point CMake to your ROCm installation, e.g.: <div class="fragment"><div class="line">CMAKE_PREFIX_PATH=&lt;path-to-rocm&gt; pip install hws-sampler</div>
+</div><!-- fragment --></li>
+<li><b>Intel:</b> if Level Zero is not installed in a default location, set <span class="tt">LEVEL_ZERO_ROOT</span> to its installation directory, e.g.: <div class="fragment"><div class="line">LEVEL_ZERO_ROOT=&lt;path-to-level-zero&gt; pip install hws-sampler</div>
+</div><!-- fragment --> Additionally, <span class="tt">export ZES_ENABLE_SYSMAN=1</span> must be set when sampling.</li>
+</ul>
+<p>pip caches built wheels. If the cache is shared between machines with different hardware (e.g., via a shared home directory), an already built wheel may be reused and silently lack GPU support. In that case, install with <span class="tt">pip install --no-cache-dir hws-sampler</span> (add <span class="tt">--force-reinstall</span> to rebuild an installed package).</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md10"></a>
 Available samples</h1>
 <p>The sampling type <span class="tt">fixed</span> denotes samples that are gathered once per hardware samples like maximum clock frequencies or temperatures or the total available memory. The sampling type <span class="tt">sampled</span> denotes samples that are gathered during the whole hardware sampling process like the current clock frequencies, temperatures, or memory consumption.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md8"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md11"></a>
 General samples</h2>
+<details >
+<summary >
+Show table</summary>
+<p></p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadLeft">sample  </th><th class="markdownTableHeadCenter">sample type  </th><th class="markdownTableHeadCenter">CPUs  </th><th class="markdownTableHeadCenter">NVIDIA GPUs  </th><th class="markdownTableHeadCenter">AMD GPUs  </th><th class="markdownTableHeadCenter">Intel GPUs  </th></tr>
@@ -229,8 +293,14 @@ General samples</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyLeft">performance_level  </td><td class="markdownTableBodyCenter">sampled  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">int  </td><td class="markdownTableBodyCenter">str  </td><td class="markdownTableBodyCenter">-  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md9"></a>
+<p></p>
+</details>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md12"></a>
 clock-related samples</h2>
+<details >
+<summary >
+Show table</summary>
+<p></p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadLeft">sample  </th><th class="markdownTableHeadCenter">sample type  </th><th class="markdownTableHeadCenter">CPUs  </th><th class="markdownTableHeadCenter">NVIDIA GPUs  </th><th class="markdownTableHeadCenter">AMD GPUs  </th><th class="markdownTableHeadCenter">Intel GPUs  </th></tr>
@@ -247,7 +317,7 @@ clock-related samples</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyLeft">socket_clock_frequency_min  </td><td class="markdownTableBodyCenter">fixed  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">MHz  </td><td class="markdownTableBodyCenter">-  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyLeft">socket_clock_frequency_min  </td><td class="markdownTableBodyCenter">fixed  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">MHz  </td><td class="markdownTableBodyCenter">-  </td></tr>
+<td class="markdownTableBodyLeft">socket_clock_frequency_max  </td><td class="markdownTableBodyCenter">fixed  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">MHz  </td><td class="markdownTableBodyCenter">-  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyLeft">sm_clock_frequency_max  </td><td class="markdownTableBodyCenter">fixed  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">MHz  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">-  </td></tr>
 <tr class="markdownTableRowOdd">
@@ -285,8 +355,14 @@ clock-related samples</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyLeft">memory_frequency_limit_tdp  </td><td class="markdownTableBodyCenter">sampled  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">MHz  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md10"></a>
+<p></p>
+</details>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md13"></a>
 power-related samples</h2>
+<details >
+<summary >
+Show table</summary>
+<p></p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadLeft">sample  </th><th class="markdownTableHeadCenter">sample type  </th><th class="markdownTableHeadCenter">CPUs  </th><th class="markdownTableHeadCenter">NVIDIA GPUs  </th><th class="markdownTableHeadCenter">AMD GPUs  </th><th class="markdownTableHeadCenter">Intel GPUs  </th></tr>
@@ -319,8 +395,15 @@ power_total_energy_consumption isn't available)  </td><td class="markdownTableBo
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyLeft">power_profile  </td><td class="markdownTableBodyCenter">sampled  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">int  </td><td class="markdownTableBodyCenter">str  </td><td class="markdownTableBodyCenter">-  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md11"></a>
+<p><b>Note:</b> for AMD GPUs, <span class="tt">power_total_energy_consumption</span> is also calculated via <span class="tt">power_usage</span> if more than one AMD GPU sampler exists or MPI support is enabled, since ROCm SMI's energy counter can't be queried in parallel by multiple samplers (see the CMake option <span class="tt">HWS_AMD_GPU_ENERGY_SOURCE</span>).</p>
+<p></p>
+</details>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md14"></a>
 memory-related samples</h2>
+<details >
+<summary >
+Show table</summary>
+<p></p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadLeft">sample  </th><th class="markdownTableHeadCenter">sample type  </th><th class="markdownTableHeadCenter">CPUs  </th><th class="markdownTableHeadCenter">NVIDIA GPUs  </th><th class="markdownTableHeadCenter">AMD GPUs  </th><th class="markdownTableHeadCenter">Intel GPUs  </th></tr>
@@ -369,10 +452,16 @@ memory-related samples</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyLeft">pcie_link_speed  </td><td class="markdownTableBodyCenter">sampled  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">MBPS  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">MBPS  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyLeft">pcie_link_transfer_rate  </td><td class="markdownTableBodyCenter">sampled  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">T/s  </td><td class="markdownTableBodyCenter">-  </td></tr>
+<td class="markdownTableBodyLeft">pcie_link_transfer_rate  </td><td class="markdownTableBodyCenter">sampled  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">MT/s  </td><td class="markdownTableBodyCenter">-  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md12"></a>
+<p></p>
+</details>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md15"></a>
 temperature-related samples</h2>
+<details >
+<summary >
+Show table</summary>
+<p></p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadLeft">sample  </th><th class="markdownTableHeadCenter">sample type  </th><th class="markdownTableHeadCenter">CPUs  </th><th class="markdownTableHeadCenter">NVIDIA GPUs  </th><th class="markdownTableHeadCenter">AMD GPUs  </th><th class="markdownTableHeadCenter">Intel GPUs  </th></tr>
@@ -437,8 +526,14 @@ temperature-related samples</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyLeft">core_throttle_percent  </td><td class="markdownTableBodyCenter">sampled  </td><td class="markdownTableBodyCenter">%  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">-  </td><td class="markdownTableBodyCenter">-  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md13"></a>
+<p></p>
+</details>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md16"></a>
 gfx-related (iGPU) samples</h2>
+<details >
+<summary >
+Show table</summary>
+<p></p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadLeft">sample  </th><th class="markdownTableHeadCenter">sample type  </th><th class="markdownTableHeadCenter">CPUs  </th></tr>
@@ -455,8 +550,14 @@ gfx-related (iGPU) samples</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyLeft">gfx_watt  </td><td class="markdownTableBodyCenter">sampled  </td><td class="markdownTableBodyCenter">W  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md14"></a>
+<p></p>
+</details>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md17"></a>
 "idle states"-related samples</h2>
+<details >
+<summary >
+Show table</summary>
+<p></p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadLeft">sample  </th><th class="markdownTableHeadCenter">sample type  </th><th class="markdownTableHeadCenter">CPUs  </th></tr>
@@ -473,7 +574,47 @@ gfx-related (iGPU) samples</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyLeft">package_low_power_idle_state_percent  </td><td class="markdownTableBodyCenter">sampled  </td><td class="markdownTableBodyCenter">%  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md15"></a>
+<p></p>
+</details>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md18"></a>
+Cray/HPE <span class="tt">pm_counters</span> samples</h2>
+<details >
+<summary >
+Show table</summary>
+<p></p>
+<p>Cray/HPE's <span class="tt">/sys/cray/pm_counters</span> sysfs interface exposes a <em>measured</em> (not modeled) whole-node power/energy ground truth, e.g. to validate hws's other, software-based samples against real hardware readings. Unlike the per-vendor tables above, <span class="tt">pm_counters</span> doesn't expose a fixed, well-known set of sample names: the counter files present differ across PM counter versions and node generations, so they are discovered and classified at runtime instead. Each discovered file is classified into one of:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadLeft">YAML section  </th><th class="markdownTableHeadCenter">sample type  </th><th class="markdownTableHeadLeft">description  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft">general  </td><td class="markdownTableBodyCenter">fixed  </td><td class="markdownTableBodyLeft">static protocol metadata, read only once: <span class="tt">version</span>, <span class="tt">raw_scan_hz</span>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft">general  </td><td class="markdownTableBodyCenter">sampled  </td><td class="markdownTableBodyLeft">other numeric metadata, e.g. <span class="tt">freshness</span>, <span class="tt">generation</span>, <span class="tt">overshoot</span>, <span class="tt">startup</span> (unit <span class="tt">int</span>/<span class="tt">float</span> if the file doesn't report one)  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft">general  </td><td class="markdownTableBodyCenter">sampled  </td><td class="markdownTableBodyLeft">fallback for files that aren't numeric at all, sampled as raw strings (unit <span class="tt">string</span>)  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft">power  </td><td class="markdownTableBodyCenter">sampled  </td><td class="markdownTableBodyLeft">measured power counters, in W (instantaneous), e.g. <span class="tt">power</span> (whole node) or <span class="tt">accel[i]_power</span> (per accelerator)  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft">power  </td><td class="markdownTableBodyCenter">sampled  </td><td class="markdownTableBodyLeft">measured energy counters, in J (cumulative), e.g. <span class="tt">energy</span> (whole node) or <span class="tt">accel[i]_energy</span> (per accelerator)  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft">power  </td><td class="markdownTableBodyCenter">sampled  </td><td class="markdownTableBodyLeft">other power/energy related counters (name contains <span class="tt">power</span>/<span class="tt">energy</span> or unit W/J), e.g. <span class="tt">power_cap</span>, <span class="tt">capped_energy</span>, <span class="tt">overshoot_energy</span>  </td></tr>
+</table>
+<p>Every pm_counters file is parsed as <span class="tt">"&lt;value&gt; [&lt;unit&gt;] [&lt;timestamp&gt; us]"</span>: the value is sampled as a number, the unit is written to the YAML <span class="tt">unit</span> field, and the HSS timestamp (if present) to <span class="tt">timestamps_us</span>.</p>
+<p>On a node with accelerators visible to hws (NVIDIA or AMD GPUs), <span class="tt">system_hardware_sampler</span> additionally emits a best-effort, <b>UNVERIFIED</b> <span class="tt">device_correlation_hints</span> YAML block inside the pm_counters sampler's entry (next to its <span class="tt">version</span>, <span class="tt">events</span>, etc.) that guesses which <span class="tt">accel[i]</span> counter corresponds to which visible GPU device, based on ascending PCI bus address order - see <a href="include/hws/system_hardware_sampler.hpp"><span class="tt">system_hardware_sampler::device_correlation_hints_as_yaml_string()</span></a> for the exact caveats.</p>
+<p></p>
+</details>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md19"></a>
+How it works</h1>
+<p><span class="tt">system_hardware_sampler</span> is the usual entry point: it creates one sampler per available device (the CPU and every visible GPU of all enabled backends) and forwards <span class="tt">start</span>/<span class="tt">stop</span>/events to all of them. Each sampler records its samples in a dedicated thread and the results can be written as YAML.</p>
+<div class="fragment"><div class="line">flowchart LR</div>
+<div class="line">    A[&quot;system_hardware_sampler&quot;] --&gt; B[&quot;CPU sampler&quot;]</div>
+<div class="line">    A --&gt; C[&quot;NVIDIA GPU sampler (NVML)&quot;]</div>
+<div class="line">    A --&gt; D[&quot;AMD GPU sampler (ROCm SMI)&quot;]</div>
+<div class="line">    A --&gt; E[&quot;Intel GPU sampler (Level Zero)&quot;]</div>
+<div class="line">    A --&gt; F[&quot;Cray pm_counters sampler&quot;]</div>
+<div class="line">    B &amp; C &amp; D &amp; E &amp; F --&gt; G[(&quot;YAML file&quot;)]</div>
+<div class="line">    G --&gt; H[&quot;hws_visualizer (HTML report)&quot;]</div>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md20"></a>
 Example Python usage</h1>
 <div class="fragment"><div class="line"><span class="keyword">import</span> HardwareSampling <span class="keyword">as</span> hws</div>
 <div class="line"><span class="keyword">import</span> numpy <span class="keyword">as</span> np</div>
@@ -515,9 +656,17 @@ Example Python usage</h1>
 <div class="line">plt.legend()</div>
 <div class="line">plt.show()</div>
 </div><!-- fragment --><p><img src="https://github.com/SC-SGS/hardware_sampling/raw/main/.figures/clock_frequency.png" alt="example frequency plot" width="75%" class="inline"/> </p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md16"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md21"></a>
+Visualizing the results</h1>
+<p>The YAML files written by <span class="tt">dump_yaml</span> (or <span class="tt">dump_yaml_global</span> for MPI runs) can be turned into a self-contained, interactive HTML report (one time-series chart per metric, filtering, custom plots, and a comparison mode for multiple runs) using <a href="https://github.com/SC-SGS/hws_visualizer">hws_visualizer</a>, e.g.:</p>
+<div class="fragment"><div class="line">git clone https://github.com/SC-SGS/hws_visualizer.git</div>
+<div class="line">pip install plotly pyyaml  # requires Python 3.12+</div>
+<div class="line">python hws_visualizer/hws-report.py track.yaml</div>
+</div><!-- fragment --><p><img src=".figures/visualizer_report.png" alt="Interactive hws_visualizer report of a CPU sampling run" width="90%" class="inline"/> </p>
+<p><em>Report generated from the CPU sampling run of the example above (Intel Core Ultra 7 258V): the sidebar filters devices and metric groups, the dashed vertical lines mark the events set via <span class="tt">add_event</span>.</em></p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md22"></a>
 License</h1>
-<p>The hws library is distributed under the <a href="https://github.com/SC-SGS/hardware_sampling/blob/main/LICENSE.md">MIT license</a>. </p>
+<p>The hws library is distributed under the <a href="https://github.com/SC-SGS/hardware_sampling/blob/main/LICENSE">MIT license</a>. </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->

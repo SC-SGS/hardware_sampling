@@ -1,16 +1,18 @@
 <map id="include/hws/hardware_sampler.hpp" name="include/hws/hardware_sampler.hpp">
-<area shape="rect" id="Node000001" title="Defines the base class for all hardware samplers." alt="" coords="344,5,507,50"/>
-<area shape="rect" id="Node000002" href="$core_8hpp.html" title="Core header containing all other necessary other headers." alt="" coords="376,191,534,218"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="326,33,240,40,146,52,66,71,37,84,17,100,10,110,8,120,10,130,17,141,40,158,75,172,120,182,170,190,277,199,378,204,373,204,277,204,169,196,119,188,74,177,38,163,13,144,5,133,3,120,5,108,13,96,34,80,65,66,145,46,239,35,331,30"/>
+<area shape="rect" id="Node000001" title="Defines the base class for all hardware samplers." alt="" coords="507,5,670,50"/>
+<area shape="rect" id="Node000002" href="$core_8hpp.html" title="Core header containing all other necessary other headers." alt="" coords="507,191,665,218"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="489,35,356,45,207,59,81,77,39,88,17,100,10,110,8,120,10,131,17,141,40,153,85,163,217,180,371,191,509,200,504,201,371,197,217,186,84,169,39,158,13,145,5,133,3,120,5,108,13,96,37,83,80,72,207,53,356,40,494,33"/>
 <area shape="rect" id="Node000003" href="$cpu_2hardware__sampler_8hpp.html" title="Defines a hardware sampler for CPUs using the turbostat, lscpu, and free utilities (requires root)." alt="" coords="27,98,217,143"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="336,56,195,100,194,95,341,53"/>
-<area shape="rect" id="Node000004" href="$gpu__amd_2hardware__sampler_8hpp.html" title="Defines a hardware sampler for AMD GPUs using AMD&#39;s ROCm SMI library." alt="" coords="240,98,414,143"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="393,59,352,100,349,95,389,62"/>
-<area shape="rect" id="Node000005" href="$gpu__intel_2hardware__sampler_8hpp.html" title="Defines a hardware sampler for Intel GPUs using Intel&#39;s Level Zero." alt="" coords="438,98,611,143"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="461,58,503,98,498,97,460,63"/>
-<area shape="rect" id="Node000006" href="$gpu__nvidia_2hardware__sampler_8hpp.html" title="Defines a hardware sampler for NVIDIA GPUs using NVIDIA&#39;s Management Library (NVML)." alt="" coords="635,98,808,143"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="512,52,654,97,648,98,511,58"/>
-<area shape="rect" id="Node000007" href="$system__hardware__sampler_8hpp.html" title="Defines a hardware sampler for the whole system, i.e., automatically creates CPU and GPU hardware sam..." alt="" coords="832,98,1009,143"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="523,42,821,95,835,100,829,100,820,101,523,48"/>
-<area shape="poly" id="edge7_Node000007_Node000002" title=" " alt="" coords="820,143,535,194,534,188,815,143"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="490,50,229,101,218,103,216,98,228,95,492,45"/>
+<area shape="rect" id="Node000004" href="$cray__pm__counters_2hardware__sampler_8hpp.html" title="Defines a hardware sampler for whole&#45;node power/energy using Cray/HPE&#39;s /sys/cray/pm_counters sysfs i..." alt="" coords="241,98,477,143"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="522,55,415,100,413,95,517,57"/>
+<area shape="rect" id="Node000005" href="$gpu__amd_2hardware__sampler_8hpp.html" title="Defines a hardware sampler for AMD GPUs using AMD&#39;s ROCm SMI library." alt="" coords="502,98,675,143"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="590,64,591,99,586,96,587,68"/>
+<area shape="rect" id="Node000006" href="$gpu__intel_2hardware__sampler_8hpp.html" title="Defines a hardware sampler for Intel GPUs using Intel&#39;s Level Zero." alt="" coords="699,98,873,143"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="650,54,741,98,736,97,649,59"/>
+<area shape="rect" id="Node000007" href="$gpu__nvidia_2hardware__sampler_8hpp.html" title="Defines a hardware sampler for NVIDIA GPUs using NVIDIA&#39;s Management Library (NVML)." alt="" coords="897,98,1070,143"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="686,48,899,99,893,99,685,54"/>
+<area shape="rect" id="Node000008" href="$system__hardware__sampler_8hpp.html" title="Defines a hardware sampler for the whole system, i.e., automatically creates CPU and GPU hardware sam..." alt="" coords="1094,98,1270,143"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="686,38,870,62,1082,95,1096,100,1090,100,1081,101,870,68,686,43"/>
+<area shape="poly" id="edge8_Node000008_Node000002" title=" " alt="" coords="1081,143,851,178,666,198,665,193,850,172,1076,143"/>
 </map>

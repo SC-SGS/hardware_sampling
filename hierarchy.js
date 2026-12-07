@@ -7,6 +7,8 @@ var hierarchy =
     [ "hws::cpu_memory_samples", "classhws_1_1cpu__memory__samples.html", null ],
     [ "hws::cpu_power_samples", "classhws_1_1cpu__power__samples.html", null ],
     [ "hws::cpu_temperature_samples", "classhws_1_1cpu__temperature__samples.html", null ],
+    [ "hws::cray_pm_counters_general_samples", "classhws_1_1cray__pm__counters__general__samples.html", null ],
+    [ "hws::cray_pm_counters_power_samples", "classhws_1_1cray__pm__counters__power__samples.html", null ],
     [ "hws::event", "structhws_1_1event.html", null ],
     [ "std::false_type", null, [
       [ "hws::detail::is_vector< std::vector< T > >", "structhws_1_1detail_1_1is__vector_3_01std_1_1vector_3_01T_01_4_01_4.html", null ],
@@ -14,6 +16,7 @@ var hierarchy =
     ] ],
     [ "hws::hardware_sampler", "classhws_1_1hardware__sampler.html", [
       [ "hws::cpu_hardware_sampler", "classhws_1_1cpu__hardware__sampler.html", null ],
+      [ "hws::cray_pm_counters_hardware_sampler", "classhws_1_1cray__pm__counters__hardware__sampler.html", null ],
       [ "hws::gpu_amd_hardware_sampler", "classhws_1_1gpu__amd__hardware__sampler.html", null ],
       [ "hws::gpu_intel_hardware_sampler", "classhws_1_1gpu__intel__hardware__sampler.html", null ],
       [ "hws::gpu_nvidia_hardware_sampler", "classhws_1_1gpu__nvidia__hardware__sampler.html", null ]
@@ -32,6 +35,7 @@ var hierarchy =
     [ "hws::nvml_memory_samples", "classhws_1_1nvml__memory__samples.html", null ],
     [ "hws::nvml_power_samples", "classhws_1_1nvml__power__samples.html", null ],
     [ "hws::nvml_temperature_samples", "classhws_1_1nvml__temperature__samples.html", null ],
+    [ "hws::detail::pm_counter_reading", "structhws_1_1detail_1_1pm__counter__reading.html", null ],
     [ "hws::rocm_smi_clock_samples", "classhws_1_1rocm__smi__clock__samples.html", null ],
     [ "hws::rocm_smi_general_samples", "classhws_1_1rocm__smi__general__samples.html", null ],
     [ "hws::rocm_smi_memory_samples", "classhws_1_1rocm__smi__memory__samples.html", null ],

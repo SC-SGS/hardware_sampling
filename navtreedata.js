@@ -32,7 +32,7 @@ var NAVTREE =
       [ "Class Hierarchy", "hierarchy.html", "hierarchy" ],
       [ "Class Members", "functions.html", [
         [ "All", "functions.html", "functions_dup" ],
-        [ "Functions", "functions_func.html", null ],
+        [ "Functions", "functions_func.html", "functions_func" ],
         [ "Variables", "functions_vars.html", null ],
         [ "Typedefs", "functions_type.html", null ]
       ] ]
@@ -50,7 +50,8 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"classhws_1_1gpu__nvidia__hardware__sampler.html#aec65a13d10a65e40a24966d05d7f896d"
+"classhws_1_1gpu__intel__hardware__sampler.html#a8b5443dba48576e0f1fd5e77c57ed487",
+"functions_l.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

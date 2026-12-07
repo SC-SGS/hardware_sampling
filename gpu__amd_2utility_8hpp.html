@@ -33,7 +33,7 @@ MathJax.Hub.Config({
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">hws - Hardware Sampling for GPUs and CPUs<span id="projectnumber">&#160;1.1.1</span>
+   <div id="projectname">hws - Hardware Sampling for GPUs and CPUs<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">Hardware sampling (e.g., clock frequencies, memory consumption, temperatures, or energy draw) for CPUs and GPUS.</div>
   </td>
@@ -106,6 +106,7 @@ $(function(){initNavTree('gpu__amd_2utility_8hpp.html','',''); });
 <code>#include &quot;rocm_smi/rocm_smi.h&quot;</code><br />
 <code>#include &lt;stdexcept&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 </div>
 <p><a href="gpu__amd_2utility_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -120,6 +121,10 @@ Macros</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:a6653ce2164b9fedac703603986cb2817" id="r_a6653ce2164b9fedac703603986cb2817"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6653ce2164b9fedac703603986cb2817">hws::detail::performance_level_to_string</a> (rsmi_dev_perf_level_t perf_level)</td></tr>
 <tr class="memdesc:a6653ce2164b9fedac703603986cb2817"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert the performance level value (<span class="tt">rsmi_dev_perf_level_t</span>) to a string.  <br /></td></tr>
+<tr class="memitem:a9a694d4b7d18de3fca7669df5afe6ec3" id="r_a9a694d4b7d18de3fca7669df5afe6ec3"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9a694d4b7d18de3fca7669df5afe6ec3">hws::detail::amd_device_pci_bus_id</a> (int local_index)</td></tr>
+<tr class="memdesc:a9a694d4b7d18de3fca7669df5afe6ec3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the PCI bus ID (e.g. <span class="tt">"0000:c1:00.0"</span>) of the AMD GPU device with the given HIP <code class="param">local_index</code>.  <br /></td></tr>
+<tr class="memitem:a4c3eb1fa2837fd796c8dcb861a941b46" id="r_a4c3eb1fa2837fd796c8dcb861a941b46"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4c3eb1fa2837fd796c8dcb861a941b46">hws::detail::enumerate_all_amd_gpu_pci_bus_ids</a> ()</td></tr>
+<tr class="memdesc:a4c3eb1fa2837fd796c8dcb861a941b46"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enumerate the PCI bus IDs of every AMD GPU physically present on the node, independent of any process-level device visibility filtering (e.g. <span class="tt">HIP_VISIBLE_DEVICES</span>/<span class="tt">ROCR_VISIBLE_DEVICES</span>).  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Implements utility functionality for the AMD GPU sampler. </p>
@@ -203,6 +208,75 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>all event throttle reasons (<span class="tt">[[nodiscard]]</span>) </dd></dl>
+
+</div>
+</div>
+<a id="a9a694d4b7d18de3fca7669df5afe6ec3" name="a9a694d4b7d18de3fca7669df5afe6ec3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9a694d4b7d18de3fca7669df5afe6ec3">&#9670;&#160;</a></span>amd_device_pci_bus_id()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string hws::detail::amd_device_pci_bus_id </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>local_index</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Return the PCI bus ID (e.g. <span class="tt">"0000:c1:00.0"</span>) of the AMD GPU device with the given HIP <code class="param">local_index</code>. </p>
+<p>This is the same, stable identifier used by <span class="tt">enumerate_all_amd_gpu_pci_bus_ids()</span>, so the two can be matched against each other to locate a HIP-visible device within the full physical GPU topology. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">local_index</td><td>the local HIP device index </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::runtime_error</td><td>if the PCI bus ID can't be queried (always checked, regardless of <span class="tt">HWS_ERROR_CHECKS_ENABLED</span>) </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the PCI bus ID in lower case (<span class="tt">[[nodiscard]]</span>) </dd></dl>
+
+</div>
+</div>
+<a id="a4c3eb1fa2837fd796c8dcb861a941b46" name="a4c3eb1fa2837fd796c8dcb861a941b46"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4c3eb1fa2837fd796c8dcb861a941b46">&#9670;&#160;</a></span>enumerate_all_amd_gpu_pci_bus_ids()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; std::string &gt; hws::detail::enumerate_all_amd_gpu_pci_bus_ids </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Enumerate the PCI bus IDs of every AMD GPU physically present on the node, independent of any process-level device visibility filtering (e.g. <span class="tt">HIP_VISIBLE_DEVICES</span>/<span class="tt">ROCR_VISIBLE_DEVICES</span>). </p>
+<p>Reads the kernel's view of devices bound to the <span class="tt">amdgpu</span> driver directly from <span class="tt">/sys/bus/pci/drivers/amdgpu/</span>, since that sysfs directory - unlike the HIP runtime's device enumeration - isn't affected by per-process visible-device environment variables. It <em>can</em> still be restricted below the true physical device count in a batch job with kernel-level (cgroup) device isolation for a partial-node allocation, so callers must treat an unexpectedly low count as "topology
+         unknown", not as ground truth. </p><dl class="section return"><dt>Returns</dt><dd>the sorted PCI bus IDs of all <span class="tt">amdgpu</span>-bound devices, or an empty vector if the directory doesn't exist or isn't readable (<span class="tt">[[nodiscard]]</span>) </dd></dl>
 
 </div>
 </div>

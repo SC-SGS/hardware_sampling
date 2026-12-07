@@ -33,7 +33,7 @@ MathJax.Hub.Config({
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">hws - Hardware Sampling for GPUs and CPUs<span id="projectnumber">&#160;1.1.1</span>
+   <div id="projectname">hws - Hardware Sampling for GPUs and CPUs<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">Hardware sampling (e.g., clock frequencies, memory consumption, temperatures, or energy draw) for CPUs and GPUS.</div>
   </td>
@@ -256,12 +256,10 @@ const <a class="el" href="sample__category_8hpp.html#a2ed4527033451618bb855b67d3
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-static-attribs" class="groupheader"><a id="pri-static-attribs" name="pri-static-attribs"></a>
 Static Private Attributes</h2></td></tr>
-<tr class="memitem:a7a5185c92eb04c0e26c2f00944ec818b" id="r_a7a5185c92eb04c0e26c2f00944ec818b"><td class="memItemLeft" align="right" valign="top"><a id="a7a5185c92eb04c0e26c2f00944ec818b" name="a7a5185c92eb04c0e26c2f00944ec818b"></a>
-static std::atomic&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>instances_</b> { 0 }</td></tr>
-<tr class="memdesc:a7a5185c92eb04c0e26c2f00944ec818b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The total number of currently active Intel GPU hardware samplers. <br /></td></tr>
-<tr class="memitem:ad69340f43e279d200dec49c108ef7a0a" id="r_ad69340f43e279d200dec49c108ef7a0a"><td class="memItemLeft" align="right" valign="top"><a id="ad69340f43e279d200dec49c108ef7a0a" name="ad69340f43e279d200dec49c108ef7a0a"></a>
-static std::atomic&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>init_finished_</b> { false }</td></tr>
-<tr class="memdesc:ad69340f43e279d200dec49c108ef7a0a"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if the Level Zero environment has been successfully initialized (only done by a single hardware sampler). <br /></td></tr>
+<tr class="memitem:af3e8ec3863d9062822659f39bf13225a" id="r_af3e8ec3863d9062822659f39bf13225a"><td class="memItemLeft" align="right" valign="top">static std::mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af3e8ec3863d9062822659f39bf13225a">lifecycle_mutex_</a> {}</td></tr>
+<tr class="memitem:adec3b88108fdaa791d03679758dccfde" id="r_adec3b88108fdaa791d03679758dccfde"><td class="memItemLeft" align="right" valign="top"><a id="adec3b88108fdaa791d03679758dccfde" name="adec3b88108fdaa791d03679758dccfde"></a>
+static bool&#160;</td><td class="memItemRight" valign="bottom"><b>initialized_</b> { false }</td></tr>
+<tr class="memdesc:adec3b88108fdaa791d03679758dccfde"><td class="mdescLeft">&#160;</td><td class="mdescRight">True once <span class="tt">zeInit()</span> has completed successfully; only ever read/written while holding <span class="tt"><a class="el" href="#af3e8ec3863d9062822659f39bf13225a">lifecycle_mutex_</a></span>. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A hardware sampler for Intel GPUs. </p>
@@ -1279,6 +1277,30 @@ static std::atomic&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bott
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Returns <span class="tt">true</span> if <code class="param">category</code> is enabled for sampling, otherwise <span class="tt">false</span> (<span class="tt">[[nodiscard]]</span>) </dd></dl>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="af3e8ec3863d9062822659f39bf13225a" name="af3e8ec3863d9062822659f39bf13225a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af3e8ec3863d9062822659f39bf13225a">&#9670;&#160;</a></span>lifecycle_mutex_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::mutex hws::gpu_intel_hardware_sampler::lifecycle_mutex_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Guards <span class="tt"><a class="el" href="#adec3b88108fdaa791d03679758dccfde" title="True once zeInit() has completed successfully; only ever read/written while holding lifecycle_mutex_.">initialized_</a></span> and the <span class="tt">zeInit()</span> call, so that the "has anyone already initialized?" check and the actual <span class="tt">zeInit()</span> call happen as one atomic step - a busy-wait on a plain flag can't do this: a failing first <span class="tt">zeInit()</span> never sets it, permanently stranding every waiter. There is no matching shut down call (Level Zero has none), so unlike the AMD/NVIDIA backends this only ever needs to run <span class="tt">zeInit()</span> once successfully, never again for the lifetime of the process. </p>
 
 </div>
 </div>

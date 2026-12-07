@@ -1,4 +1,6 @@
 var searchData=
 [
-  ['rocm_5fsmi_5fsamples_2ehpp_0',['rocm_smi_samples.hpp',['../rocm__smi__samples_8hpp.html',1,'']]]
+  ['nvml_5fdevice_5fhandle_2ehpp_0',['nvml_device_handle.hpp',['../nvml__device__handle_8hpp.html',1,'']]],
+  ['nvml_5fdevice_5fhandle_5fimpl_2ehpp_1',['nvml_device_handle_impl.hpp',['../nvml__device__handle__impl_8hpp.html',1,'']]],
+  ['nvml_5fsamples_2ehpp_2',['nvml_samples.hpp',['../nvml__samples_8hpp.html',1,'']]]
 ];

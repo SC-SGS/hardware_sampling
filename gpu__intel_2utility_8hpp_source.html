@@ -26,7 +26,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">hws - Hardware Sampling for GPUs and CPUs<span id="projectnumber">&#160;1.1.1</span>
+   <div id="projectname">hws - Hardware Sampling for GPUs and CPUs<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">Hardware sampling (e.g., clock frequencies, memory consumption, temperatures, or energy draw) for CPUs and GPUS.</div>
   </td>
@@ -102,43 +102,62 @@ $(function(){initNavTree('gpu__intel_2utility_8hpp_source.html','',''); });
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &quot;level_zero/ze_api.h&quot;</span>   <span class="comment">// Level Zero runtime functions</span></div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &quot;level_zero/zes_api.h&quot;</span>  <span class="comment">// Level Zero runtime functions</span></div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &lt;stdexcept&gt;</span>    <span class="comment">// std::runtime_error</span></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &lt;string&gt;</span>       <span class="comment">// std::string</span></div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &lt;string_view&gt;</span>  <span class="comment">// std::string_view</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &lt;vector&gt;</span>       <span class="comment">// std::vector</span></div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="keyword">namespace </span>hws::detail {</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span></div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno"><a class="line" href="gpu__intel_2utility_8hpp.html#a1d7a7551ef17386eb889b5ae2a8aea3a">   31</a></span>[[nodiscard]] std::string_view <a class="code hl_function" href="gpu__intel_2utility_8hpp.html#a1d7a7551ef17386eb889b5ae2a8aea3a">to_result_string</a>(ze_result_t errc);</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span></div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="preprocessor">#if defined(HWS_ERROR_CHECKS_ENABLED)</span></div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="preprocessor">    #define HWS_LEVEL_ZERO_ERROR_CHECK(level_zero_func)                                                                                                           \</span></div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span><span class="preprocessor">        {                                                                                                                                                         \</span></div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="preprocessor">            const ze_result_t errc = level_zero_func;                                                                                                             \</span></div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="preprocessor">            if (errc != ZE_RESULT_SUCCESS) {                                                                                                                      \</span></div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="preprocessor">                throw std::runtime_error{ fmt::format(&quot;Error in Level Zero function call \&quot;{}\&quot;: {}&quot;, #level_zero_func, ::hws::detail::to_result_string(errc)) }; \</span></div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span><span class="preprocessor">            }                                                                                                                                                     \</span></div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="preprocessor">        }</span></div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="preprocessor">#else</span></div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno"><a class="line" href="gpu__intel_2utility_8hpp.html#a6657f9672f780b941f3eca786055a360">   47</a></span><span class="preprocessor">    #define HWS_LEVEL_ZERO_ERROR_CHECK(level_zero_func) level_zero_func;</span></div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span></div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno"><a class="line" href="gpu__intel_2utility_8hpp.html#a9f75355076b64b63d305f1ed921e9eae">   55</a></span>[[nodiscard]] std::vector&lt;std::string&gt; <a class="code hl_function" href="gpu__intel_2utility_8hpp.html#a9f75355076b64b63d305f1ed921e9eae">property_flags_to_vector</a>(ze_device_property_flags_t flags);</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span></div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno"><a class="line" href="gpu__intel_2utility_8hpp.html#ae031ab32d10bdd2409c53cf9e6af5286">   62</a></span>[[nodiscard]] std::string <a class="code hl_function" href="gpu__intel_2utility_8hpp.html#ae031ab32d10bdd2409c53cf9e6af5286">throttle_reason_to_string</a>(zes_freq_throttle_reason_flags_t reasons);</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span></div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno"><a class="line" href="gpu__intel_2utility_8hpp.html#afeaaa335b1ff2cbbd8dc785a877d5511">   69</a></span>[[nodiscard]] std::string <a class="code hl_function" href="gpu__intel_2utility_8hpp.html#afeaaa335b1ff2cbbd8dc785a877d5511">memory_module_to_name</a>(zes_mem_type_t mem_type);</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span></div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno"><a class="line" href="gpu__intel_2utility_8hpp.html#a5c950053f71735f363ffddf68bd34d8c">   76</a></span>[[nodiscard]] std::string <a class="code hl_function" href="gpu__intel_2utility_8hpp.html#a5c950053f71735f363ffddf68bd34d8c">memory_location_to_name</a>(zes_mem_loc_t mem_loc);</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span> </div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>}  <span class="comment">// namespace hws::detail</span></div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span> </div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span><span class="preprocessor">#endif  </span><span class="comment">// HWS_GPU_INTEL_UTILITY_HPP_</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &lt;cstdint&gt;</span>     <span class="comment">// std::uint32_t</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &lt;optional&gt;</span>     <span class="comment">// std::optional</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &lt;stdexcept&gt;</span>    <span class="comment">// std::runtime_error</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &lt;string&gt;</span>       <span class="comment">// std::string</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &lt;string_view&gt;</span>  <span class="comment">// std::string_view</span></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="preprocessor">#include &lt;vector&gt;</span>       <span class="comment">// std::vector</span></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> </div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="preprocessor">#if defined(HWS_MPI_SUPPORT_ENABLED)</span></div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="preprocessor">    #include &quot;<a class="code" href="visible__gpu__device_8hpp.html">hws/visible_gpu_device.hpp</a>&quot;</span>  <span class="comment">// hws::detail::visible_gpu_device</span></div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span> </div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="keyword">namespace </span>hws::detail {</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span></div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno"><a class="line" href="gpu__intel_2utility_8hpp.html#a1d7a7551ef17386eb889b5ae2a8aea3a">   37</a></span>[[nodiscard]] std::string_view <a class="code hl_function" href="gpu__intel_2utility_8hpp.html#a1d7a7551ef17386eb889b5ae2a8aea3a">to_result_string</a>(ze_result_t errc);</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span></div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span><span class="preprocessor">#if defined(HWS_ERROR_CHECKS_ENABLED)</span></div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="preprocessor">    #define HWS_LEVEL_ZERO_ERROR_CHECK(level_zero_func)                                                                                                           \</span></div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="preprocessor">        {                                                                                                                                                         \</span></div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span><span class="preprocessor">            const ze_result_t errc = level_zero_func;                                                                                                             \</span></div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span><span class="preprocessor">            if (errc != ZE_RESULT_SUCCESS) {                                                                                                                      \</span></div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="preprocessor">                throw std::runtime_error{ fmt::format(&quot;Error in Level Zero function call \&quot;{}\&quot;: {}&quot;, #level_zero_func, ::hws::detail::to_result_string(errc)) }; \</span></div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="preprocessor">            }                                                                                                                                                     \</span></div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="preprocessor">        }</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="preprocessor">#else</span></div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno"><a class="line" href="gpu__intel_2utility_8hpp.html#a6657f9672f780b941f3eca786055a360">   53</a></span><span class="preprocessor">    #define HWS_LEVEL_ZERO_ERROR_CHECK(level_zero_func) level_zero_func;</span></div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span></div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno"><a class="line" href="gpu__intel_2utility_8hpp.html#a9f75355076b64b63d305f1ed921e9eae">   61</a></span>[[nodiscard]] std::vector&lt;std::string&gt; <a class="code hl_function" href="gpu__intel_2utility_8hpp.html#a9f75355076b64b63d305f1ed921e9eae">property_flags_to_vector</a>(ze_device_property_flags_t flags);</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span></div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno"><a class="line" href="gpu__intel_2utility_8hpp.html#ae031ab32d10bdd2409c53cf9e6af5286">   68</a></span>[[nodiscard]] std::string <a class="code hl_function" href="gpu__intel_2utility_8hpp.html#ae031ab32d10bdd2409c53cf9e6af5286">throttle_reason_to_string</a>(zes_freq_throttle_reason_flags_t reasons);</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span></div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno"><a class="line" href="gpu__intel_2utility_8hpp.html#afeaaa335b1ff2cbbd8dc785a877d5511">   75</a></span>[[nodiscard]] std::string <a class="code hl_function" href="gpu__intel_2utility_8hpp.html#afeaaa335b1ff2cbbd8dc785a877d5511">memory_module_to_name</a>(zes_mem_type_t mem_type);</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span></div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno"><a class="line" href="gpu__intel_2utility_8hpp.html#a5c950053f71735f363ffddf68bd34d8c">   82</a></span>[[nodiscard]] std::string <a class="code hl_function" href="gpu__intel_2utility_8hpp.html#a5c950053f71735f363ffddf68bd34d8c">memory_location_to_name</a>(zes_mem_loc_t mem_loc);</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span></div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno"><a class="line" href="gpu__intel_2utility_8hpp.html#a65635d6eef816e1c930ddb277117e9ee">   92</a></span>[[nodiscard]] std::optional&lt;ze_driver_handle_t&gt; <a class="code hl_function" href="gpu__intel_2utility_8hpp.html#a65635d6eef816e1c930ddb277117e9ee">get_gpu_driver</a>();</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span></div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno"><a class="line" href="gpu__intel_2utility_8hpp.html#a1184ebe1efe8204c86eff40e2ee3e076">   98</a></span>[[nodiscard]] std::uint32_t <a class="code hl_function" href="gpu__intel_2utility_8hpp.html#a1184ebe1efe8204c86eff40e2ee3e076">get_gpu_device_count</a>();</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span> </div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span><span class="preprocessor">#if defined(HWS_MPI_SUPPORT_ENABLED)</span></div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span></div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>[[nodiscard]] std::vector&lt;visible_gpu_device&gt; enumerate_local_intel_devices();</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span> </div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span> </div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>}  <span class="comment">// namespace hws::detail</span></div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span> </div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span><span class="preprocessor">#endif  </span><span class="comment">// HWS_GPU_INTEL_UTILITY_HPP_</span></div>
+<div class="ttc" id="agpu__intel_2utility_8hpp_html_a1184ebe1efe8204c86eff40e2ee3e076"><div class="ttname"><a href="gpu__intel_2utility_8hpp.html#a1184ebe1efe8204c86eff40e2ee3e076">hws::detail::get_gpu_device_count</a></div><div class="ttdeci">std::uint32_t get_gpu_device_count()</div><div class="ttdoc">Get the number of visible Intel GPU devices. Returns 0 (after a warning) if Level Zero is unusable,...</div></div>
 <div class="ttc" id="agpu__intel_2utility_8hpp_html_a1d7a7551ef17386eb889b5ae2a8aea3a"><div class="ttname"><a href="gpu__intel_2utility_8hpp.html#a1d7a7551ef17386eb889b5ae2a8aea3a">hws::detail::to_result_string</a></div><div class="ttdeci">std::string_view to_result_string(ze_result_t errc)</div><div class="ttdoc">Given the Level Zero API error errc, returns a useful error string.</div></div>
 <div class="ttc" id="agpu__intel_2utility_8hpp_html_a5c950053f71735f363ffddf68bd34d8c"><div class="ttname"><a href="gpu__intel_2utility_8hpp.html#a5c950053f71735f363ffddf68bd34d8c">hws::detail::memory_location_to_name</a></div><div class="ttdeci">std::string memory_location_to_name(zes_mem_loc_t mem_loc)</div><div class="ttdoc">Convert a Level Zero memory location to a string representation.</div></div>
+<div class="ttc" id="agpu__intel_2utility_8hpp_html_a65635d6eef816e1c930ddb277117e9ee"><div class="ttname"><a href="gpu__intel_2utility_8hpp.html#a65635d6eef816e1c930ddb277117e9ee">hws::detail::get_gpu_driver</a></div><div class="ttdeci">std::optional&lt; ze_driver_handle_t &gt; get_gpu_driver()</div><div class="ttdoc">Initialize Level Zero and return the (single) GPU driver handle. In contrast to HWS_LEVEL_ZERO_ERROR_...</div></div>
 <div class="ttc" id="agpu__intel_2utility_8hpp_html_a9f75355076b64b63d305f1ed921e9eae"><div class="ttname"><a href="gpu__intel_2utility_8hpp.html#a9f75355076b64b63d305f1ed921e9eae">hws::detail::property_flags_to_vector</a></div><div class="ttdeci">std::vector&lt; std::string &gt; property_flags_to_vector(ze_device_property_flags_t flags)</div><div class="ttdoc">Convert the flags to a vector of strings.</div></div>
 <div class="ttc" id="agpu__intel_2utility_8hpp_html_ae031ab32d10bdd2409c53cf9e6af5286"><div class="ttname"><a href="gpu__intel_2utility_8hpp.html#ae031ab32d10bdd2409c53cf9e6af5286">hws::detail::throttle_reason_to_string</a></div><div class="ttdeci">std::string throttle_reason_to_string(zes_freq_throttle_reason_flags_t reasons)</div><div class="ttdoc">Convert the throttle reason bitmask to a string representation. If the provided bitmask represents mu...</div></div>
 <div class="ttc" id="agpu__intel_2utility_8hpp_html_afeaaa335b1ff2cbbd8dc785a877d5511"><div class="ttname"><a href="gpu__intel_2utility_8hpp.html#afeaaa335b1ff2cbbd8dc785a877d5511">hws::detail::memory_module_to_name</a></div><div class="ttdeci">std::string memory_module_to_name(zes_mem_type_t mem_type)</div><div class="ttdoc">Convert a Level Zero memory type to a string representation.</div></div>
+<div class="ttc" id="avisible__gpu__device_8hpp_html"><div class="ttname"><a href="visible__gpu__device_8hpp.html">visible_gpu_device.hpp</a></div><div class="ttdoc">Defines types for identifying visible GPU devices.</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

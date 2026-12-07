@@ -47,7 +47,7 @@
   </g>
 </defs>
 <script type="application/ecmascript">
-var viewWidth = 832;
+var viewWidth = 1028;
 var viewHeight = 225;
 var sectionId = 'dynsection-0';
 </script>
@@ -59,8 +59,8 @@ var sectionId = 'dynsection-0';
 <g id="Node000001" class="node">
 <title>Node1</title>
 <g id="a_Node000001"><a xlink:title="Defines an event type.">
-<polygon fill="#999999" stroke="#666666" points="449.12,-216.5 323.62,-216.5 323.62,-195.75 449.12,-195.75 449.12,-216.5"/>
-<text xml:space="preserve" text-anchor="middle" x="386.38" y="-203" font-family="Helvetica,sans-Serif" font-size="10.00">include/hws/event.hpp</text>
+<polygon fill="#999999" stroke="#666666" points="571.12,-216.5 445.62,-216.5 445.62,-195.75 571.12,-195.75 571.12,-216.5"/>
+<text xml:space="preserve" text-anchor="middle" x="508.38" y="-203" font-family="Helvetica,sans-Serif" font-size="10.00">include/hws/event.hpp</text>
 </a>
 </g>
 </g>
@@ -77,8 +77,8 @@ var sectionId = 'dynsection-0';
 <g id="edge1_Node000001_Node000002" class="edge">
 <title>Node1&#45;&gt;Node2</title>
 <g id="a_edge1_Node000001_Node000002"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M311.95,-202.65C233.94,-195.59 114.88,-171.24 57.38,-90.25 42.62,-69.48 50.36,-37.25 55.7,-21.18"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="311.39,-206.11 321.64,-203.44 311.96,-199.14 311.39,-206.11"/>
+<path fill="none" stroke="#63b8ff" d="M434.29,-197.16C318.54,-183.01 103.26,-149.29 57.38,-90.25 41.66,-70.03 49.97,-37.26 55.59,-21.07"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="433.66,-200.6 444.01,-198.32 434.5,-193.65 433.66,-200.6"/>
 </a>
 </g>
 </g>
@@ -86,9 +86,9 @@ var sectionId = 'dynsection-0';
 <g id="Node000003" class="node">
 <title>Node3</title>
 <g id="a_Node000003"><a xlink:href="hardware__sampler_8hpp.html" target="_top" xlink:title="Defines the base class for all hardware samplers.">
-<polygon fill="white" stroke="#666666" points="447.62,-159.75 325.12,-159.75 325.12,-126.25 447.62,-126.25 447.62,-159.75"/>
-<text xml:space="preserve" text-anchor="start" x="333.12" y="-146.25" font-family="Helvetica,sans-Serif" font-size="10.00">include/hws/hardware</text>
-<text xml:space="preserve" text-anchor="middle" x="386.38" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">_sampler.hpp</text>
+<polygon fill="white" stroke="#666666" points="569.62,-159.75 447.12,-159.75 447.12,-126.25 569.62,-126.25 569.62,-159.75"/>
+<text xml:space="preserve" text-anchor="start" x="455.12" y="-146.25" font-family="Helvetica,sans-Serif" font-size="10.00">include/hws/hardware</text>
+<text xml:space="preserve" text-anchor="middle" x="508.38" y="-133.5" font-family="Helvetica,sans-Serif" font-size="10.00">_sampler.hpp</text>
 </a>
 </g>
 </g>
@@ -96,27 +96,27 @@ var sectionId = 'dynsection-0';
 <g id="edge2_Node000001_Node000003" class="edge">
 <title>Node1&#45;&gt;Node3</title>
 <g id="a_edge2_Node000001_Node000003"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M386.38,-183.84C386.38,-176.1 386.38,-167.47 386.38,-160.23"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="382.88,-183.79 386.38,-193.79 389.88,-183.79 382.88,-183.79"/>
+<path fill="none" stroke="#63b8ff" d="M508.38,-183.84C508.38,-176.1 508.38,-167.47 508.38,-160.23"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="504.88,-183.79 508.38,-193.79 511.88,-183.79 504.88,-183.79"/>
 </a>
 </g>
 </g>
-<!-- Node8 -->
-<g id="Node000008" class="node">
-<title>Node8</title>
-<g id="a_Node000008"><a xlink:href="system__hardware__sampler_8hpp.html" target="_top" xlink:title="Defines a hardware sampler for the whole system, i.e., automatically creates CPU and GPU hardware sam...">
-<polygon fill="white" stroke="#666666" points="823.5,-90.25 691.25,-90.25 691.25,-56.75 823.5,-56.75 823.5,-90.25"/>
-<text xml:space="preserve" text-anchor="start" x="699.25" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">include/hws/system</text>
-<text xml:space="preserve" text-anchor="middle" x="757.38" y="-64" font-family="Helvetica,sans-Serif" font-size="10.00">_hardware_sampler.hpp</text>
+<!-- Node9 -->
+<g id="Node000009" class="node">
+<title>Node9</title>
+<g id="a_Node000009"><a xlink:href="system__hardware__sampler_8hpp.html" target="_top" xlink:title="Defines a hardware sampler for the whole system, i.e., automatically creates CPU and GPU hardware sam...">
+<polygon fill="white" stroke="#666666" points="1019.5,-90.25 887.25,-90.25 887.25,-56.75 1019.5,-56.75 1019.5,-90.25"/>
+<text xml:space="preserve" text-anchor="start" x="895.25" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">include/hws/system</text>
+<text xml:space="preserve" text-anchor="middle" x="953.38" y="-64" font-family="Helvetica,sans-Serif" font-size="10.00">_hardware_sampler.hpp</text>
 </a>
 </g>
 </g>
-<!-- Node1&#45;&gt;Node8 -->
-<g id="edge10_Node000001_Node000008" class="edge">
-<title>Node1&#45;&gt;Node8</title>
-<g id="a_edge10_Node000001_Node000008"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M425.04,-191.51C493.91,-167.26 637.49,-116.71 711.33,-90.71"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="423.96,-188.18 415.69,-194.8 426.28,-194.78 423.96,-188.18"/>
+<!-- Node1&#45;&gt;Node9 -->
+<g id="edge11_Node000001_Node000009" class="edge">
+<title>Node1&#45;&gt;Node9</title>
+<g id="a_edge11_Node000001_Node000009"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M552.73,-192.11C634.51,-168.1 808.85,-116.92 898.15,-90.71"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="551.88,-188.71 543.27,-194.88 553.86,-195.42 551.88,-188.71"/>
 </a>
 </g>
 </g>
@@ -124,8 +124,8 @@ var sectionId = 'dynsection-0';
 <g id="edge3_Node000003_Node000002" class="edge">
 <title>Node3&#45;&gt;Node2</title>
 <g id="a_edge3_Node000003_Node000002"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M313.81,-138.86C233.71,-133.87 111.66,-121.28 78.38,-90.25 58.9,-72.1 57.83,-37.76 58.6,-21.02"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="313.12,-142.32 323.31,-139.42 313.54,-135.33 313.12,-142.32"/>
+<path fill="none" stroke="#63b8ff" d="M435.57,-142.93C326.95,-142.76 129.71,-135.93 78.38,-90.25 58.49,-72.55 57.61,-38 58.51,-21.12"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="435.25,-146.43 445.25,-142.93 435.24,-139.43 435.25,-146.43"/>
 </a>
 </g>
 </g>
@@ -143,18 +143,18 @@ var sectionId = 'dynsection-0';
 <g id="edge4_Node000003_Node000004" class="edge">
 <title>Node3&#45;&gt;Node4</title>
 <g id="a_edge4_Node000003_Node000004"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M320.93,-122.63C286.74,-112.5 245.38,-100.26 212.94,-90.65"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="319.73,-125.92 330.31,-125.4 321.72,-119.21 319.73,-125.92"/>
+<path fill="none" stroke="#63b8ff" d="M435.44,-128.12C381.1,-117.76 305.08,-103.21 238.38,-90.25 235.6,-89.71 232.76,-89.16 229.9,-88.6"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="434.73,-131.55 445.21,-129.99 436.04,-124.68 434.73,-131.55"/>
 </a>
 </g>
 </g>
 <!-- Node5 -->
 <g id="Node000005" class="node">
 <title>Node5</title>
-<g id="a_Node000005"><a xlink:href="gpu__amd_2hardware__sampler_8hpp.html" target="_top" xlink:title="Defines a hardware sampler for AMD GPUs using AMD&#39;s ROCm SMI library.">
-<polygon fill="white" stroke="#666666" points="377.38,-90.25 247.38,-90.25 247.38,-56.75 377.38,-56.75 377.38,-90.25"/>
-<text xml:space="preserve" text-anchor="start" x="255.38" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">include/hws/gpu_amd</text>
-<text xml:space="preserve" text-anchor="middle" x="312.38" y="-64" font-family="Helvetica,sans-Serif" font-size="10.00">/hardware_sampler.hpp</text>
+<g id="a_Node000005"><a xlink:href="cray__pm__counters_2hardware__sampler_8hpp.html" target="_top" xlink:title="Defines a hardware sampler for whole&#45;node power/energy using Cray/HPE&#39;s /sys/cray/pm_counters sysfs i...">
+<polygon fill="white" stroke="#666666" points="425,-90.25 247.75,-90.25 247.75,-56.75 425,-56.75 425,-90.25"/>
+<text xml:space="preserve" text-anchor="start" x="255.75" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">include/hws/cray_pm</text>
+<text xml:space="preserve" text-anchor="middle" x="336.38" y="-64" font-family="Helvetica,sans-Serif" font-size="10.00">_counters/hardware_sampler.hpp</text>
 </a>
 </g>
 </g>
@@ -162,18 +162,18 @@ var sectionId = 'dynsection-0';
 <g id="edge5_Node000003_Node000005" class="edge">
 <title>Node3&#45;&gt;Node5</title>
 <g id="a_edge5_Node000003_Node000005"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M360.4,-118.31C350.36,-109.15 339.12,-98.9 330.04,-90.62"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="357.97,-120.83 367.72,-124.98 362.69,-115.66 357.97,-120.83"/>
+<path fill="none" stroke="#63b8ff" d="M456.65,-121.7C431.33,-111.76 401.27,-99.97 377.53,-90.65"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="455.18,-124.88 465.77,-125.28 457.74,-118.37 455.18,-124.88"/>
 </a>
 </g>
 </g>
 <!-- Node6 -->
 <g id="Node000006" class="node">
 <title>Node6</title>
-<g id="a_Node000006"><a xlink:href="gpu__intel_2hardware__sampler_8hpp.html" target="_top" xlink:title="Defines a hardware sampler for Intel GPUs using Intel&#39;s Level Zero.">
-<polygon fill="white" stroke="#666666" points="525.38,-90.25 395.38,-90.25 395.38,-56.75 525.38,-56.75 525.38,-90.25"/>
-<text xml:space="preserve" text-anchor="start" x="403.38" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">include/hws/gpu_intel</text>
-<text xml:space="preserve" text-anchor="middle" x="460.38" y="-64" font-family="Helvetica,sans-Serif" font-size="10.00">/hardware_sampler.hpp</text>
+<g id="a_Node000006"><a xlink:href="gpu__amd_2hardware__sampler_8hpp.html" target="_top" xlink:title="Defines a hardware sampler for AMD GPUs using AMD&#39;s ROCm SMI library.">
+<polygon fill="white" stroke="#666666" points="573.38,-90.25 443.38,-90.25 443.38,-56.75 573.38,-56.75 573.38,-90.25"/>
+<text xml:space="preserve" text-anchor="start" x="451.38" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">include/hws/gpu_amd</text>
+<text xml:space="preserve" text-anchor="middle" x="508.38" y="-64" font-family="Helvetica,sans-Serif" font-size="10.00">/hardware_sampler.hpp</text>
 </a>
 </g>
 </g>
@@ -181,18 +181,18 @@ var sectionId = 'dynsection-0';
 <g id="edge6_Node000003_Node000006" class="edge">
 <title>Node3&#45;&gt;Node6</title>
 <g id="a_edge6_Node000003_Node000006"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M412.35,-118.31C422.39,-109.15 433.63,-98.9 442.71,-90.62"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="410.06,-115.66 405.03,-124.98 414.78,-120.83 410.06,-115.66"/>
+<path fill="none" stroke="#63b8ff" d="M508.38,-114.56C508.38,-106.34 508.38,-97.59 508.38,-90.38"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="504.88,-114.49 508.38,-124.49 511.88,-114.49 504.88,-114.49"/>
 </a>
 </g>
 </g>
 <!-- Node7 -->
 <g id="Node000007" class="node">
 <title>Node7</title>
-<g id="a_Node000007"><a xlink:href="gpu__nvidia_2hardware__sampler_8hpp.html" target="_top" xlink:title="Defines a hardware sampler for NVIDIA GPUs using NVIDIA&#39;s Management Library (NVML).">
-<polygon fill="white" stroke="#666666" points="673.38,-90.25 543.38,-90.25 543.38,-56.75 673.38,-56.75 673.38,-90.25"/>
-<text xml:space="preserve" text-anchor="start" x="551.38" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">include/hws/gpu_nvidia</text>
-<text xml:space="preserve" text-anchor="middle" x="608.38" y="-64" font-family="Helvetica,sans-Serif" font-size="10.00">/hardware_sampler.hpp</text>
+<g id="a_Node000007"><a xlink:href="gpu__intel_2hardware__sampler_8hpp.html" target="_top" xlink:title="Defines a hardware sampler for Intel GPUs using Intel&#39;s Level Zero.">
+<polygon fill="white" stroke="#666666" points="721.38,-90.25 591.38,-90.25 591.38,-56.75 721.38,-56.75 721.38,-90.25"/>
+<text xml:space="preserve" text-anchor="start" x="599.38" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">include/hws/gpu_intel</text>
+<text xml:space="preserve" text-anchor="middle" x="656.38" y="-64" font-family="Helvetica,sans-Serif" font-size="10.00">/hardware_sampler.hpp</text>
 </a>
 </g>
 </g>
@@ -200,8 +200,18 @@ var sectionId = 'dynsection-0';
 <g id="edge7_Node000003_Node000007" class="edge">
 <title>Node3&#45;&gt;Node7</title>
 <g id="a_edge7_Node000003_Node000007"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M450.53,-122.49C483.74,-112.4 523.8,-100.22 555.25,-90.65"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="449.55,-119.13 441,-125.39 451.58,-125.83 449.55,-119.13"/>
+<path fill="none" stroke="#63b8ff" d="M554.06,-121.17C575.59,-111.34 600.9,-99.8 620.96,-90.65"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="552.85,-117.87 545.2,-125.2 555.75,-124.24 552.85,-117.87"/>
+</a>
+</g>
+</g>
+<!-- Node8 -->
+<g id="Node000008" class="node">
+<title>Node8</title>
+<g id="a_Node000008"><a xlink:href="gpu__nvidia_2hardware__sampler_8hpp.html" target="_top" xlink:title="Defines a hardware sampler for NVIDIA GPUs using NVIDIA&#39;s Management Library (NVML).">
+<polygon fill="white" stroke="#666666" points="869.38,-90.25 739.38,-90.25 739.38,-56.75 869.38,-56.75 869.38,-90.25"/>
+<text xml:space="preserve" text-anchor="start" x="747.38" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">include/hws/gpu_nvidia</text>
+<text xml:space="preserve" text-anchor="middle" x="804.38" y="-64" font-family="Helvetica,sans-Serif" font-size="10.00">/hardware_sampler.hpp</text>
 </a>
 </g>
 </g>
@@ -209,17 +219,26 @@ var sectionId = 'dynsection-0';
 <g id="edge8_Node000003_Node000008" class="edge">
 <title>Node3&#45;&gt;Node8</title>
 <g id="a_edge8_Node000003_Node000008"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M459.25,-129.97C519.24,-119.89 606.45,-104.85 682.38,-90.25 685.25,-89.7 688.18,-89.12 691.15,-88.54"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="458.77,-126.5 449.49,-131.6 459.93,-133.4 458.77,-126.5"/>
+<path fill="none" stroke="#63b8ff" d="M581.07,-125.42C629.34,-114.41 692.2,-100.08 738.91,-89.43"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="580.51,-121.96 571.54,-127.6 582.07,-128.78 580.51,-121.96"/>
 </a>
 </g>
 </g>
-<!-- Node8&#45;&gt;Node2 -->
-<g id="edge9_Node000008_Node000002" class="edge">
-<title>Node8&#45;&gt;Node2</title>
-<g id="a_edge9_Node000008_Node000002"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M679.48,-56.46C468.1,-27.42 228.18,-16.71 118.93,-13.05"/>
-<polygon fill="#63b8ff" stroke="#63b8ff" points="678.91,-59.91 689.3,-57.83 679.88,-52.98 678.91,-59.91"/>
+<!-- Node3&#45;&gt;Node9 -->
+<g id="edge9_Node000003_Node000009" class="edge">
+<title>Node3&#45;&gt;Node9</title>
+<g id="a_edge9_Node000003_Node000009"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M581.27,-133.29C656.06,-124.01 775.67,-108.2 878.38,-90.25 881.13,-89.77 883.93,-89.26 886.76,-88.73"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="581.11,-129.78 571.62,-134.48 581.97,-136.73 581.11,-129.78"/>
+</a>
+</g>
+</g>
+<!-- Node9&#45;&gt;Node2 -->
+<g id="edge10_Node000009_Node000002" class="edge">
+<title>Node9&#45;&gt;Node2</title>
+<g id="a_edge10_Node000009_Node000002"><a xlink:title=" ">
+<path fill="none" stroke="#63b8ff" d="M875.7,-56.52C587.2,-19.31 252.82,-12.73 119.01,-11.59"/>
+<polygon fill="#63b8ff" stroke="#63b8ff" points="874.94,-59.95 885.31,-57.78 875.85,-53.01 874.94,-59.95"/>
 </a>
 </g>
 </g>

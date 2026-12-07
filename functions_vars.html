@@ -33,7 +33,7 @@ MathJax.Hub.Config({
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">hws - Hardware Sampling for GPUs and CPUs<span id="projectnumber">&#160;1.1.1</span>
+   <div id="projectname">hws - Hardware Sampling for GPUs and CPUs<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">Hardware sampling (e.g., clock frequencies, memory consumption, temperatures, or energy draw) for CPUs and GPUS.</div>
   </td>
@@ -106,27 +106,39 @@ $(function(){initNavTree('functions_vars.html','',''); });
 <h3 class="doxsection"><a id="index_d" name="index_d"></a>- d -</h3><ul>
 <li>device&#160;:&#160;<a class="el" href="structhws_1_1detail_1_1level__zero__device__handle_1_1level__zero__device__handle__impl.html#aec356baacc9f34389765dc1c1f7655d8">hws::detail::level_zero_device_handle::level_zero_device_handle_impl</a>, <a class="el" href="structhws_1_1detail_1_1nvml__device__handle_1_1nvml__device__handle__impl.html#ae61c1d4a6d955994d1dbfe7af3229985">hws::detail::nvml_device_handle::nvml_device_handle_impl</a></li>
 <li>device_&#160;:&#160;<a class="el" href="classhws_1_1gpu__intel__hardware__sampler.html#a680440c5a52941206485eecb3a790834">hws::gpu_intel_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__nvidia__hardware__sampler.html#aa48b2e8288f0d3fdb49a1b58e266380a">hws::gpu_nvidia_hardware_sampler</a></li>
-<li>device_id_&#160;:&#160;<a class="el" href="classhws_1_1gpu__amd__hardware__sampler.html#ad004401ff0af0d8fa6139aa76db55f8d">hws::gpu_amd_hardware_sampler</a></li>
+<li>device_id_&#160;:&#160;<a class="el" href="classhws_1_1gpu__amd__hardware__sampler.html#ad004401ff0af0d8fa6139aa76db55f8d">hws::gpu_amd_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__nvidia__hardware__sampler.html#a9f0fdc58697397c7882d52123f0bcb1d">hws::gpu_nvidia_hardware_sampler</a></li>
 <li>driver&#160;:&#160;<a class="el" href="structhws_1_1detail_1_1level__zero__device__handle_1_1level__zero__device__handle__impl.html#ad08c4b47b7cedf3a6cd12d146b2be74f">hws::detail::level_zero_device_handle::level_zero_device_handle_impl</a></li>
 </ul>
 
 
 <h3 class="doxsection"><a id="index_e" name="index_e"></a>- e -</h3><ul>
+<li>energy_counter_paths_&#160;:&#160;<a class="el" href="classhws_1_1cray__pm__counters__hardware__sampler.html#ad162e67ce390ec8e61b30af87ef80fbd">hws::cray_pm_counters_hardware_sampler</a></li>
 <li>events_&#160;:&#160;<a class="el" href="classhws_1_1hardware__sampler.html#ab7c64c07926b6d86b59e623e189862ad">hws::hardware_sampler</a></li>
 </ul>
 
 
 <h3 class="doxsection"><a id="index_g" name="index_g"></a>- g -</h3><ul>
-<li>general_samples_&#160;:&#160;<a class="el" href="classhws_1_1cpu__hardware__sampler.html#a1b038e349782758f8d58dbbd4b9cd77a">hws::cpu_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__amd__hardware__sampler.html#aeceb175374fee2f45f14340b15d24965">hws::gpu_amd_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__intel__hardware__sampler.html#a5c9711749e1f0fce50722b719f5a65f3">hws::gpu_intel_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__nvidia__hardware__sampler.html#a8b9aae8a58e9070c995028de67bb925e">hws::gpu_nvidia_hardware_sampler</a></li>
+<li>general_samples_&#160;:&#160;<a class="el" href="classhws_1_1cpu__hardware__sampler.html#a1b038e349782758f8d58dbbd4b9cd77a">hws::cpu_hardware_sampler</a>, <a class="el" href="classhws_1_1cray__pm__counters__hardware__sampler.html#ababe1d14c43a6caf647026d52be5b7bd">hws::cray_pm_counters_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__amd__hardware__sampler.html#aeceb175374fee2f45f14340b15d24965">hws::gpu_amd_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__intel__hardware__sampler.html#a5c9711749e1f0fce50722b719f5a65f3">hws::gpu_intel_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__nvidia__hardware__sampler.html#a8b9aae8a58e9070c995028de67bb925e">hws::gpu_nvidia_hardware_sampler</a></li>
 <li>gfx_samples_&#160;:&#160;<a class="el" href="classhws_1_1cpu__hardware__sampler.html#ae4a910d2719bb227f875d9365a060a77">hws::cpu_hardware_sampler</a></li>
+</ul>
+
+
+<h3 class="doxsection"><a id="index_h" name="index_h"></a>- h -</h3><ul>
+<li>hip_device_id_&#160;:&#160;<a class="el" href="classhws_1_1gpu__amd__hardware__sampler.html#ae79177503a929640dce9d750ce769ace">hws::gpu_amd_hardware_sampler</a></li>
 </ul>
 
 
 <h3 class="doxsection"><a id="index_i" name="index_i"></a>- i -</h3><ul>
 <li>idle_state_samples_&#160;:&#160;<a class="el" href="classhws_1_1cpu__hardware__sampler.html#a1a310ea9d7f1c8f8a4776a68561a2e61">hws::cpu_hardware_sampler</a></li>
 <li>impl&#160;:&#160;<a class="el" href="classhws_1_1detail_1_1level__zero__device__handle.html#a03abc1d487760fe9f3ad87fc5458b00c">hws::detail::level_zero_device_handle</a>, <a class="el" href="classhws_1_1detail_1_1nvml__device__handle.html#ad11095abfbc1c4ddd0ff0ba440290451">hws::detail::nvml_device_handle</a></li>
-<li>init_finished_&#160;:&#160;<a class="el" href="classhws_1_1gpu__amd__hardware__sampler.html#a809cde8b7abe822d47ec5d5b8551ffbd">hws::gpu_amd_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__intel__hardware__sampler.html#ad69340f43e279d200dec49c108ef7a0a">hws::gpu_intel_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__nvidia__hardware__sampler.html#a883e079d8439ce8d6c0f6bf698549fc6">hws::gpu_nvidia_hardware_sampler</a></li>
-<li>instances_&#160;:&#160;<a class="el" href="classhws_1_1gpu__amd__hardware__sampler.html#a5770954e18e23e9da8579555ba55ddbe">hws::gpu_amd_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__intel__hardware__sampler.html#a7a5185c92eb04c0e26c2f00944ec818b">hws::gpu_intel_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__nvidia__hardware__sampler.html#a32652d951bb42f91553766a2911ec230">hws::gpu_nvidia_hardware_sampler</a></li>
+<li>initialized_&#160;:&#160;<a class="el" href="classhws_1_1gpu__intel__hardware__sampler.html#adec3b88108fdaa791d03679758dccfde">hws::gpu_intel_hardware_sampler</a></li>
+<li>instances_&#160;:&#160;<a class="el" href="classhws_1_1gpu__amd__hardware__sampler.html#a799ca337b85a41abd32d1baa2948137b">hws::gpu_amd_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__nvidia__hardware__sampler.html#a14d253b7501111caabe3bf7bae1c9de5">hws::gpu_nvidia_hardware_sampler</a></li>
+<li>is_integer&#160;:&#160;<a class="el" href="structhws_1_1detail_1_1pm__counter__reading.html#a54e759132537be40f6c96f619272b276">hws::detail::pm_counter_reading</a></li>
+</ul>
+
+
+<h3 class="doxsection"><a id="index_l" name="index_l"></a>- l -</h3><ul>
+<li>lifecycle_mutex_&#160;:&#160;<a class="el" href="classhws_1_1gpu__amd__hardware__sampler.html#aff64522ccf2c390d0b2d09ecf858667f">hws::gpu_amd_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__intel__hardware__sampler.html#af3e8ec3863d9062822659f39bf13225a">hws::gpu_intel_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__nvidia__hardware__sampler.html#ad6f31b68f47257c21760f4eb71152c1f">hws::gpu_nvidia_hardware_sampler</a></li>
 </ul>
 
 
@@ -137,11 +149,23 @@ $(function(){initNavTree('functions_vars.html','',''); });
 
 <h3 class="doxsection"><a id="index_n" name="index_n"></a>- n -</h3><ul>
 <li>name&#160;:&#160;<a class="el" href="structhws_1_1event.html#ad6af2f6b14b7df8f5e5f326bd41949ea">hws::event</a></li>
+<li>numeric_general_paths_&#160;:&#160;<a class="el" href="classhws_1_1cray__pm__counters__hardware__sampler.html#ace3ec1101d3cf58b26c9174825080466">hws::cray_pm_counters_hardware_sampler</a></li>
+</ul>
+
+
+<h3 class="doxsection"><a id="index_o" name="index_o"></a>- o -</h3><ul>
+<li>other_power_paths_&#160;:&#160;<a class="el" href="classhws_1_1cray__pm__counters__hardware__sampler.html#a7b8c4d58595a6beca150a3a7382084b2">hws::cray_pm_counters_hardware_sampler</a></li>
 </ul>
 
 
 <h3 class="doxsection"><a id="index_p" name="index_p"></a>- p -</h3><ul>
-<li>power_samples_&#160;:&#160;<a class="el" href="classhws_1_1cpu__hardware__sampler.html#afa89c52cd1b1e905c63cb8786572d8dc">hws::cpu_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__amd__hardware__sampler.html#ab4e9bfc6a4b48269bec7de4cfd3edc88">hws::gpu_amd_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__intel__hardware__sampler.html#a2ab456bdda1099c9bfa5aded454a5b2e">hws::gpu_intel_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__nvidia__hardware__sampler.html#a1238bfbd5b499db03182c235721fa20a">hws::gpu_nvidia_hardware_sampler</a></li>
+<li>power_counter_paths_&#160;:&#160;<a class="el" href="classhws_1_1cray__pm__counters__hardware__sampler.html#af6266f2853d61d6303681e95b8dbc2a4">hws::cray_pm_counters_hardware_sampler</a></li>
+<li>power_samples_&#160;:&#160;<a class="el" href="classhws_1_1cpu__hardware__sampler.html#afa89c52cd1b1e905c63cb8786572d8dc">hws::cpu_hardware_sampler</a>, <a class="el" href="classhws_1_1cray__pm__counters__hardware__sampler.html#a94f8856933a53344e3547e5e7b1ec11f">hws::cray_pm_counters_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__amd__hardware__sampler.html#ab4e9bfc6a4b48269bec7de4cfd3edc88">hws::gpu_amd_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__intel__hardware__sampler.html#a2ab456bdda1099c9bfa5aded454a5b2e">hws::gpu_intel_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__nvidia__hardware__sampler.html#a1238bfbd5b499db03182c235721fa20a">hws::gpu_nvidia_hardware_sampler</a></li>
+</ul>
+
+
+<h3 class="doxsection"><a id="index_r" name="index_r"></a>- r -</h3><ul>
+<li>raw_scan_hz_&#160;:&#160;<a class="el" href="classhws_1_1cray__pm__counters__hardware__sampler.html#a3dc210286f84bad5273a77eabeee3466">hws::cray_pm_counters_hardware_sampler</a></li>
 </ul>
 
 
@@ -154,6 +178,7 @@ $(function(){initNavTree('functions_vars.html','',''); });
 <li>sampling_stopped_&#160;:&#160;<a class="el" href="classhws_1_1hardware__sampler.html#a912eabd310e9baf5b380901b7dcb18de">hws::hardware_sampler</a></li>
 <li>sampling_thread_&#160;:&#160;<a class="el" href="classhws_1_1hardware__sampler.html#ac0df9524d96155e9721040e6270fad59">hws::hardware_sampler</a></li>
 <li>start_date_time_&#160;:&#160;<a class="el" href="classhws_1_1hardware__sampler.html#a4e1e5e12c343eb292e45e1c6403603e9">hws::hardware_sampler</a></li>
+<li>string_general_paths_&#160;:&#160;<a class="el" href="classhws_1_1cray__pm__counters__hardware__sampler.html#a33e91933fea4a49d2578d447865c84a9">hws::cray_pm_counters_hardware_sampler</a></li>
 </ul>
 
 
@@ -161,6 +186,17 @@ $(function(){initNavTree('functions_vars.html','',''); });
 <li>temperature_samples_&#160;:&#160;<a class="el" href="classhws_1_1cpu__hardware__sampler.html#a4c60e42f403610d9f9e42f131f477822">hws::cpu_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__amd__hardware__sampler.html#abeb83e5f8e8984d29bf3ce0b8a1884f7">hws::gpu_amd_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__intel__hardware__sampler.html#a4d008875cb3125fdc5fd500dd50c2a91">hws::gpu_intel_hardware_sampler</a>, <a class="el" href="classhws_1_1gpu__nvidia__hardware__sampler.html#a88d060ee599aa0ec0910d40f5519329c">hws::gpu_nvidia_hardware_sampler</a></li>
 <li>time_point&#160;:&#160;<a class="el" href="structhws_1_1event.html#af53bb91ca3dd87e1e2643eaf5df89f47">hws::event</a></li>
 <li>time_points_&#160;:&#160;<a class="el" href="classhws_1_1hardware__sampler.html#a8970229374f468215b68d05c90532d3d">hws::hardware_sampler</a></li>
+<li>timestamp_us&#160;:&#160;<a class="el" href="structhws_1_1detail_1_1pm__counter__reading.html#a0a24ad1a8e3c45801e025dbc65b21a53">hws::detail::pm_counter_reading</a></li>
+</ul>
+
+
+<h3 class="doxsection"><a id="index_u" name="index_u"></a>- u -</h3><ul>
+<li>unit&#160;:&#160;<a class="el" href="structhws_1_1detail_1_1pm__counter__reading.html#a729ff72db62cb75b5fb3273726c410c1">hws::detail::pm_counter_reading</a></li>
+</ul>
+
+
+<h3 class="doxsection"><a id="index_v" name="index_v"></a>- v -</h3><ul>
+<li>value&#160;:&#160;<a class="el" href="structhws_1_1detail_1_1pm__counter__reading.html#ad787d27a603660a2fae8aa519dda8712">hws::detail::pm_counter_reading</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

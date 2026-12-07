@@ -33,7 +33,7 @@ MathJax.Hub.Config({
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">hws - Hardware Sampling for GPUs and CPUs<span id="projectnumber">&#160;1.1.1</span>
+   <div id="projectname">hws - Hardware Sampling for GPUs and CPUs<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">Hardware sampling (e.g., clock frequencies, memory consumption, temperatures, or energy draw) for CPUs and GPUS.</div>
   </td>
@@ -105,6 +105,8 @@ $(function(){initNavTree('gpu__intel_2utility_8hpp.html','',''); });
 <div class="textblock"><code>#include &quot;fmt/format.h&quot;</code><br />
 <code>#include &quot;level_zero/ze_api.h&quot;</code><br />
 <code>#include &quot;level_zero/zes_api.h&quot;</code><br />
+<code>#include &lt;cstdint&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;stdexcept&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />
@@ -134,6 +136,10 @@ Functions</h2></td></tr>
 <tr class="memdesc:afeaaa335b1ff2cbbd8dc785a877d5511"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert a Level Zero memory type to a string representation.  <br /></td></tr>
 <tr class="memitem:a5c950053f71735f363ffddf68bd34d8c" id="r_a5c950053f71735f363ffddf68bd34d8c"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5c950053f71735f363ffddf68bd34d8c">hws::detail::memory_location_to_name</a> (zes_mem_loc_t mem_loc)</td></tr>
 <tr class="memdesc:a5c950053f71735f363ffddf68bd34d8c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert a Level Zero memory location to a string representation.  <br /></td></tr>
+<tr class="memitem:a65635d6eef816e1c930ddb277117e9ee" id="r_a65635d6eef816e1c930ddb277117e9ee"><td class="memItemLeft" align="right" valign="top">std::optional&lt; ze_driver_handle_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a65635d6eef816e1c930ddb277117e9ee">hws::detail::get_gpu_driver</a> ()</td></tr>
+<tr class="memdesc:a65635d6eef816e1c930ddb277117e9ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize Level Zero and return the (single) GPU driver handle. In contrast to <span class="tt"><a class="el" href="#a6657f9672f780b941f3eca786055a360" title="Defines the HWS_LEVEL_ZERO_ERROR_CHECK macro if HWS_ERROR_CHECKS_ENABLED is defined,...">HWS_LEVEL_ZERO_ERROR_CHECK</a></span>, the result of <span class="tt">zeInit</span>, <span class="tt">zeDriverGet</span> is <b>always</b> checked (independent of <span class="tt">HWS_ERROR_CHECKS_ENABLED</span>).  <br /></td></tr>
+<tr class="memitem:a1184ebe1efe8204c86eff40e2ee3e076" id="r_a1184ebe1efe8204c86eff40e2ee3e076"><td class="memItemLeft" align="right" valign="top">std::uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1184ebe1efe8204c86eff40e2ee3e076">hws::detail::get_gpu_device_count</a> ()</td></tr>
+<tr class="memdesc:a1184ebe1efe8204c86eff40e2ee3e076"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the number of visible Intel GPU devices. Returns 0 (after a warning) if Level Zero is unusable, see <a class="el" href="#a65635d6eef816e1c930ddb277117e9ee" title="Initialize Level Zero and return the (single) GPU driver handle. In contrast to HWS_LEVEL_ZERO_ERROR_...">get_gpu_driver()</a>.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Implements utility functionality for the Intel GPU sampler. </p>
@@ -330,6 +336,68 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>the string representation (<span class="tt">[[nodiscard]]</span>) </dd></dl>
+
+</div>
+</div>
+<a id="a65635d6eef816e1c930ddb277117e9ee" name="a65635d6eef816e1c930ddb277117e9ee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a65635d6eef816e1c930ddb277117e9ee">&#9670;&#160;</a></span>get_gpu_driver()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; ze_driver_handle_t &gt; hws::detail::get_gpu_driver </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Initialize Level Zero and return the (single) GPU driver handle. In contrast to <span class="tt"><a class="el" href="#a6657f9672f780b941f3eca786055a360" title="Defines the HWS_LEVEL_ZERO_ERROR_CHECK macro if HWS_ERROR_CHECKS_ENABLED is defined,...">HWS_LEVEL_ZERO_ERROR_CHECK</a></span>, the result of <span class="tt">zeInit</span>, <span class="tt">zeDriverGet</span> is <b>always</b> checked (independent of <span class="tt">HWS_ERROR_CHECKS_ENABLED</span>). </p>
+<p>If Level Zero can't be initialized (e.g., broken driver/kernel state, <span class="tt">ZE_RESULT_ERROR_UNINITIALIZED</span>) or no GPU driver exists, a warning is printed to <span class="tt">std::cerr</span> (only for errors) and <span class="tt">std::nullopt</span> is returned, so that callers can skip the Intel backend instead of crashing. </p><dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::runtime_error</td><td>if more than one GPU driver has been found </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the GPU driver handle or <span class="tt">std::nullopt</span> if Level Zero is unusable (<span class="tt">[[nodiscard]]</span>) </dd></dl>
+
+</div>
+</div>
+<a id="a1184ebe1efe8204c86eff40e2ee3e076" name="a1184ebe1efe8204c86eff40e2ee3e076"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1184ebe1efe8204c86eff40e2ee3e076">&#9670;&#160;</a></span>get_gpu_device_count()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint32_t hws::detail::get_gpu_device_count </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get the number of visible Intel GPU devices. Returns 0 (after a warning) if Level Zero is unusable, see get_gpu_driver(). </p>
+<dl class="section return"><dt>Returns</dt><dd>the number of visible Intel GPU devices (<span class="tt">[[nodiscard]]</span>) </dd></dl>
 
 </div>
 </div>

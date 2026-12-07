@@ -33,7 +33,7 @@ MathJax.Hub.Config({
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">hws - Hardware Sampling for GPUs and CPUs<span id="projectnumber">&#160;1.1.1</span>
+   <div id="projectname">hws - Hardware Sampling for GPUs and CPUs<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">Hardware sampling (e.g., clock frequencies, memory consumption, temperatures, or energy draw) for CPUs and GPUS.</div>
   </td>
@@ -329,6 +329,7 @@ const <a class="el" href="sample__category_8hpp.html#a2ed4527033451618bb855b67d3
   </table>
   </dd>
 </dl>
+<dl class="section note"><dt>Note</dt><dd>If the turbostat backend is used, turbostat itself blocks for <span class="tt">HWS_TURBOSTAT_INTERVAL</span> seconds per invocation (see the CMake option of the same name). If that is larger than <code class="param">sampling_interval</code>, the turbostat backend dominates and the achieved sampling cadence will be closer to <span class="tt">HWS_TURBOSTAT_INTERVAL</span> than to <code class="param">sampling_interval</code>; a warning is printed to <span class="tt">std::cerr</span> in that case. </dd></dl>
 
 </div>
 </div>

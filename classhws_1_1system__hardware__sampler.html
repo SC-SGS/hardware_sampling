@@ -33,7 +33,7 @@ MathJax.Hub.Config({
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">hws - Hardware Sampling for GPUs and CPUs<span id="projectnumber">&#160;1.1.1</span>
+   <div id="projectname">hws - Hardware Sampling for GPUs and CPUs<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">Hardware sampling (e.g., clock frequencies, memory consumption, temperatures, or energy draw) for CPUs and GPUS.</div>
   </td>
@@ -178,6 +178,14 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>resume_sampling</b> (
 <tr class="memdesc:ae6ef7225fcd1dcdcdb977ba34c8f5ee5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the hardware samples as YAML string.  <br /></td></tr>
 <tr class="memitem:aa534c24764f7f5b7da5d549c885c5ce3" id="r_aa534c24764f7f5b7da5d549c885c5ce3"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa534c24764f7f5b7da5d549c885c5ce3">samples_only_as_yaml_string</a> () const</td></tr>
 <tr class="memdesc:aa534c24764f7f5b7da5d549c885c5ce3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return only the hardware samples as YAML string.  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
+Private Member Functions</h2></td></tr>
+<tr class="memitem:acbc50537967df17ef10c9f119f979212" id="r_acbc50537967df17ef10c9f119f979212"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acbc50537967df17ef10c9f119f979212">create_local_samplers</a> (std::chrono::milliseconds <a class="el" href="#aae47786b63f035b87e72072e49bfac38">sampling_interval</a>, <a class="el" href="sample__category_8hpp.html#a2ed4527033451618bb855b67d3b4600b">hws::sample_category</a> category)</td></tr>
+<tr class="memitem:a10ea2716af2671d87f54071bbfbc4e07" id="r_a10ea2716af2671d87f54071bbfbc4e07"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a10ea2716af2671d87f54071bbfbc4e07">device_correlation_hints_as_yaml_string</a> () const</td></tr>
+<tr class="memdesc:a10ea2716af2671d87f54071bbfbc4e07"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generate a best-effort YAML hint correlating each visible AMD/NVIDIA GPU device with a Cray pm_counters <span class="tt">accel[i]</span> index, if <span class="tt"><a class="el" href="#a92b0787136b9e8e47f1c23063c21814f" title="The different hardware sampler for the current system.">samplers_</a></span> holds both a <span class="tt"><a class="el" href="classhws_1_1cray__pm__counters__hardware__sampler.html" title="A hardware sampler for whole-node power/energy using Cray/HPE&#39;s /sys/cray/pm_counters sysfs interface...">cray_pm_counters_hardware_sampler</a></span> and at least one <span class="tt"><a class="el" href="classhws_1_1gpu__amd__hardware__sampler.html" title="A hardware sampler for AMD GPUs.">gpu_amd_hardware_sampler</a></span>/<span class="tt"><a class="el" href="classhws_1_1gpu__nvidia__hardware__sampler.html" title="A hardware sampler for NVIDIA GPUs.">gpu_nvidia_hardware_sampler</a></span>.  <br /></td></tr>
+<tr class="memitem:a8c11767be82285cbcc3771257487b633" id="r_a8c11767be82285cbcc3771257487b633"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8c11767be82285cbcc3771257487b633">sampler_as_yaml_string</a> (const <a class="el" href="classhws_1_1hardware__sampler.html">hardware_sampler</a> &amp;<a class="el" href="#a0171ca91d51ecc013adc2b708bd9401d">sampler</a>) const</td></tr>
+<tr class="memdesc:a8c11767be82285cbcc3771257487b633"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the YAML string of the single <code class="param">sampler</code> (see <span class="tt"><a class="el" href="classhws_1_1hardware__sampler.html#a86bbb6bc47f031ef90d1b27f40c4c3a7" title="Return the hardware samples as well as events and time points as YAML string.">hws::hardware_sampler::as_yaml_string()</a></span>).  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
@@ -835,6 +843,104 @@ std::vector&lt; std::unique_ptr&lt; <a class="el" href="classhws_1_1hardware__sa
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>the YAML content as string (<span class="tt">[[nodiscard]]</span>) </dd></dl>
+
+</div>
+</div>
+<a id="acbc50537967df17ef10c9f119f979212" name="acbc50537967df17ef10c9f119f979212"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acbc50537967df17ef10c9f119f979212">&#9670;&#160;</a></span>create_local_samplers()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void hws::system_hardware_sampler::create_local_samplers </td>
+          <td>(</td>
+          <td class="paramtype">std::chrono::milliseconds</td>          <td class="paramname"><span class="paramname"><em>sampling_interval</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="sample__category_8hpp.html#a2ed4527033451618bb855b67d3b4600b">hws::sample_category</a></td>          <td class="paramname"><span class="paramname"><em>category</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Creates hardware samplers for all visible devices. Used by non-MPI class constructor. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sampling_interval</td><td>the used sampling interval </td></tr>
+    <tr><td class="paramname">category</td><td>the sample category </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a10ea2716af2671d87f54071bbfbc4e07" name="a10ea2716af2671d87f54071bbfbc4e07"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a10ea2716af2671d87f54071bbfbc4e07">&#9670;&#160;</a></span>device_correlation_hints_as_yaml_string()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string hws::system_hardware_sampler::device_correlation_hints_as_yaml_string </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Generate a best-effort YAML hint correlating each visible AMD/NVIDIA GPU device with a Cray pm_counters <span class="tt">accel[i]</span> index, if <span class="tt"><a class="el" href="#a92b0787136b9e8e47f1c23063c21814f" title="The different hardware sampler for the current system.">samplers_</a></span> holds both a <span class="tt"><a class="el" href="classhws_1_1cray__pm__counters__hardware__sampler.html" title="A hardware sampler for whole-node power/energy using Cray/HPE&#39;s /sys/cray/pm_counters sysfs interface...">cray_pm_counters_hardware_sampler</a></span> and at least one <span class="tt"><a class="el" href="classhws_1_1gpu__amd__hardware__sampler.html" title="A hardware sampler for AMD GPUs.">gpu_amd_hardware_sampler</a></span>/<span class="tt"><a class="el" href="classhws_1_1gpu__nvidia__hardware__sampler.html" title="A hardware sampler for NVIDIA GPUs.">gpu_nvidia_hardware_sampler</a></span>. </p>
+<p>Marked UNVERIFIED because this is an ordinal <em>guess</em>, not a vendor-confirmed mapping: <span class="tt">accel[i]</span> is assumed to number accelerators in ascending PCI bus address order among all physically present GPUs of a given vendor - no HPE documentation defines this correspondence, so it must be confirmed empirically (e.g. drive load on a single visible GPU and observe which <span class="tt">accel[i]_power</span> reacts) before being relied upon for analysis; the generated YAML's own <span class="tt">note</span>/<span class="tt">verified</span> fields repeat this caveat. Degrades gracefully (marks <span class="tt">topology_count_mismatch: true</span>, omits the guesses but still reports the raw PCI bus IDs) if the discovered <span class="tt">accel</span> count doesn't match the physical GPU count for that vendor, e.g. under a cgroup-isolated partial-node allocation. </p><dl class="section return"><dt>Returns</dt><dd>the YAML string, or an empty string if the prerequisites aren't met (backend(s) not compiled in, or no pm_counters/AMD/NVIDIA GPU sampler present) (<span class="tt">[[nodiscard]]</span>) </dd></dl>
+
+</div>
+</div>
+<a id="a8c11767be82285cbcc3771257487b633" name="a8c11767be82285cbcc3771257487b633"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8c11767be82285cbcc3771257487b633">&#9670;&#160;</a></span>sampler_as_yaml_string()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string hws::system_hardware_sampler::sampler_as_yaml_string </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classhws_1_1hardware__sampler.html">hardware_sampler</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>sampler</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Return the YAML string of the single <code class="param">sampler</code> (see <span class="tt"><a class="el" href="classhws_1_1hardware__sampler.html#a86bbb6bc47f031ef90d1b27f40c4c3a7" title="Return the hardware samples as well as events and time points as YAML string.">hws::hardware_sampler::as_yaml_string()</a></span>). </p>
+<p>For the <span class="tt"><a class="el" href="classhws_1_1cray__pm__counters__hardware__sampler.html" title="A hardware sampler for whole-node power/energy using Cray/HPE&#39;s /sys/cray/pm_counters sysfs interface...">cray_pm_counters_hardware_sampler</a></span>, the <span class="tt"><a class="el" href="#a10ea2716af2671d87f54071bbfbc4e07" title="Generate a best-effort YAML hint correlating each visible AMD/NVIDIA GPU device with a Cray pm_counte...">device_correlation_hints_as_yaml_string()</a></span> block (if any) is appended, so the hints end up on the same level as that sampler's <span class="tt">version</span>, <span class="tt">events</span>, etc. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">sampler</td><td>the hardware sampler to return the YAML string for </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the YAML string (<span class="tt">[[nodiscard]]</span>) </dd></dl>
 
 </div>
 </div>

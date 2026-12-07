@@ -33,7 +33,7 @@ MathJax.Hub.Config({
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">hws - Hardware Sampling for GPUs and CPUs<span id="projectnumber">&#160;1.1.1</span>
+   <div id="projectname">hws - Hardware Sampling for GPUs and CPUs<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">Hardware sampling (e.g., clock frequencies, memory consumption, temperatures, or energy draw) for CPUs and GPUS.</div>
   </td>
@@ -108,6 +108,7 @@ $(function(){initNavTree('utility_8hpp.html','',''); });
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cmath&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
+<code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;stdexcept&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
@@ -118,7 +119,7 @@ $(function(){initNavTree('utility_8hpp.html','',''); });
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" loading="lazy" frameborder="0" src="utility_8hpp__dep__incl.svg" width="100%" height="468"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" loading="lazy" frameborder="0" src="utility_8hpp__dep__incl.svg" width="100%" height="481"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 </div>
 <p><a href="utility_8hpp_source.html">Go to the source code of this file.</a></p>
@@ -167,6 +168,10 @@ Functions</h2></td></tr>
 <tr class="memitem:a871f59eb0f9e358a43ec34e4850444ad" id="r_a871f59eb0f9e358a43ec34e4850444ad"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
 <tr class="memitem:a871f59eb0f9e358a43ec34e4850444ad template"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a871f59eb0f9e358a43ec34e4850444ad">hws::detail::quote</a> (const std::vector&lt; T &gt; &amp;values)</td></tr>
 <tr class="memdesc:a871f59eb0f9e358a43ec34e4850444ad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quote all <code class="param">values</code> and return a vector of strings.  <br /></td></tr>
+<tr class="memitem:ac684a75d381e86cafd7f4239ca2a9acb" id="r_ac684a75d381e86cafd7f4239ca2a9acb"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac684a75d381e86cafd7f4239ca2a9acb">hws::detail::indent_lines</a> (const std::string &amp;text, std::string_view prefix)</td></tr>
+<tr class="memdesc:ac684a75d381e86cafd7f4239ca2a9acb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prefix all lines in a string with the given indentation.  <br /></td></tr>
+<tr class="memitem:a570be46583520c4a534d84bfe53090ff" id="r_a570be46583520c4a534d84bfe53090ff"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a570be46583520c4a534d84bfe53090ff">hws::detail::format_pci_bus_id</a> (std::uint32_t domain, std::uint32_t bus, std::uint32_t device)</td></tr>
+<tr class="memdesc:a570be46583520c4a534d84bfe53090ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Format a PCI domain/bus/device triplet as the canonical Linux sysfs PCI bus ID string <span class="tt">"&lt;domain&gt;:&lt;bus&gt;:&lt;device&gt;.0"</span> (e.g. <span class="tt">"0000:c1:00.0"</span>), lowercase hex, 4/2/2 digits.  <br /></td></tr>
 <tr class="memitem:ac5bcae4cb188b66d355a77991985710c" id="r_ac5bcae4cb188b66d355a77991985710c"><td class="memTemplParams" colspan="2">template&lt;typename TimePoint&gt; </td></tr>
 <tr class="memitem:ac5bcae4cb188b66d355a77991985710c template"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac5bcae4cb188b66d355a77991985710c">hws::detail::duration_from_reference_time</a> (const TimePoint &amp;time_point, const TimePoint &amp;reference)</td></tr>
 <tr class="memdesc:ac5bcae4cb188b66d355a77991985710c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert the time point to its duration in seconds (using double) truncated to three decimal places passed since the <code class="param">reference</code> time point.  <br /></td></tr>
@@ -624,6 +629,90 @@ template&lt;typename T&gt; </div>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>the quoted values (<span class="tt">[[nodiscard]]</span>) </dd></dl>
+
+</div>
+</div>
+<a id="ac684a75d381e86cafd7f4239ca2a9acb" name="ac684a75d381e86cafd7f4239ca2a9acb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac684a75d381e86cafd7f4239ca2a9acb">&#9670;&#160;</a></span>indent_lines()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string hws::detail::indent_lines </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>prefix</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Prefix all lines in a string with the given indentation. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">text</td><td>the input text </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">prefix</td><td>the prefix (indentation) added to each line </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the indented string </dd></dl>
+
+</div>
+</div>
+<a id="a570be46583520c4a534d84bfe53090ff" name="a570be46583520c4a534d84bfe53090ff"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a570be46583520c4a534d84bfe53090ff">&#9670;&#160;</a></span>format_pci_bus_id()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string hws::detail::format_pci_bus_id </td>
+          <td>(</td>
+          <td class="paramtype">std::uint32_t</td>          <td class="paramname"><span class="paramname"><em>domain</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint32_t</td>          <td class="paramname"><span class="paramname"><em>bus</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint32_t</td>          <td class="paramname"><span class="paramname"><em>device</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Format a PCI domain/bus/device triplet as the canonical Linux sysfs PCI bus ID string <span class="tt">"&lt;domain&gt;:&lt;bus&gt;:&lt;device&gt;.0"</span> (e.g. <span class="tt">"0000:c1:00.0"</span>), lowercase hex, 4/2/2 digits. </p>
+<p>The function is fixed to <span class="tt">0</span>: on multi-die/multi-partition accelerators (e.g. AMD MI300-series "partitions") the PCI function field is repurposed by the vendor's management library for partition/die identification, but the function seen by the OS/sysfs for the <em>device</em> itself is always <span class="tt">0</span> - so vendor-provided domain/bus/device values should be combined with a hardcoded <span class="tt">0</span> function here rather than a vendor-reported function value, to stay comparable with the (lower case) PCI bus IDs reported by the HIP/CUDA runtimes (see <span class="tt"><a class="el" href="gpu__amd_2utility_8hpp.html#a9a694d4b7d18de3fca7669df5afe6ec3" title="Return the PCI bus ID (e.g. &quot;0000:c1:00.0&quot;) of the AMD GPU device with the given HIP local_index.">hws::detail::amd_device_pci_bus_id()</a></span>/ <span class="tt"><a class="el" href="gpu__nvidia_2utility_8hpp.html#a86ab9673464773ce0b936b0ab1188e83" title="Return the PCI bus ID (e.g. &quot;0000:c1:00.0&quot;) of the NVIDIA GPU device with the given CUDA local_index.">hws::detail::nvidia_device_pci_bus_id()</a></span>) and with the sysfs PCI bus IDs (see <span class="tt"><a class="el" href="gpu__amd_2utility_8hpp.html#a4c3eb1fa2837fd796c8dcb861a941b46" title="Enumerate the PCI bus IDs of every AMD GPU physically present on the node, independent of any process...">hws::detail::enumerate_all_amd_gpu_pci_bus_ids()</a></span>/<span class="tt">enumerate_all_nvidia_gpu_pci_bus_ids()</span>). </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">domain</td><td>the PCI domain </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">bus</td><td>the PCI bus number </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">device</td><td>the PCI device (slot) number </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the formatted PCI bus ID string (<span class="tt">[[nodiscard]]</span>) </dd></dl>
 
 </div>
 </div>

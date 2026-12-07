@@ -10,5 +10,7 @@ var searchData=
   ['level_5fzero_5fpower_5fsamples_7',['level_zero_power_samples',['../classhws_1_1level__zero__power__samples.html',1,'hws']]],
   ['level_5fzero_5fsamples_2ehpp_8',['level_zero_samples.hpp',['../level__zero__samples_8hpp.html',1,'']]],
   ['level_5fzero_5ftemperature_5fsamples_9',['level_zero_temperature_samples',['../classhws_1_1level__zero__temperature__samples.html',1,'hws']]],
-  ['license_10',['License',['../index.html#autotoc_md16',1,'']]]
+  ['license_10',['License',['../index.html#autotoc_md22',1,'']]],
+  ['lifecycle_5fmutex_5f_11',['lifecycle_mutex_',['../classhws_1_1gpu__amd__hardware__sampler.html#aff64522ccf2c390d0b2d09ecf858667f',1,'hws::gpu_amd_hardware_sampler::lifecycle_mutex_'],['../classhws_1_1gpu__intel__hardware__sampler.html#af3e8ec3863d9062822659f39bf13225a',1,'hws::gpu_intel_hardware_sampler::lifecycle_mutex_'],['../classhws_1_1gpu__nvidia__hardware__sampler.html#ad6f31b68f47257c21760f4eb71152c1f',1,'hws::gpu_nvidia_hardware_sampler::lifecycle_mutex_']]],
+  ['list_5fpm_5fcounter_5ffiles_12',['list_pm_counter_files',['../cray__pm__counters_2utility_8hpp.html#af7ea7591145b392700dc5884b577702c',1,'hws::detail']]]
 ];

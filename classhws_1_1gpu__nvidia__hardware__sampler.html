@@ -33,7 +33,7 @@ MathJax.Hub.Config({
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">hws - Hardware Sampling for GPUs and CPUs<span id="projectnumber">&#160;1.1.1</span>
+   <div id="projectname">hws - Hardware Sampling for GPUs and CPUs<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">Hardware sampling (e.g., clock frequencies, memory consumption, temperatures, or energy draw) for CPUs and GPUS.</div>
   </td>
@@ -119,11 +119,11 @@ Collaboration diagram for hws::gpu_nvidia_hardware_sampler:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a10269586c3d00d7b0cb76b4dc7bcce35" id="r_a10269586c3d00d7b0cb76b4dc7bcce35"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a10269586c3d00d7b0cb76b4dc7bcce35">gpu_nvidia_hardware_sampler</a> (<a class="el" href="sample__category_8hpp.html#a2ed4527033451618bb855b67d3b4600b">sample_category</a> category=<a class="el" href="sample__category_8hpp.html#a2ed4527033451618bb855b67d3b4600baa181a603769c1f98ad927e7367c7aa51">sample_category::all</a>)</td></tr>
 <tr class="memdesc:a10269586c3d00d7b0cb76b4dc7bcce35"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a new NVIDIA GPU hardware sampler for the default device with the default sampling interval.  <br /></td></tr>
-<tr class="memitem:a505892bd6b9ed4865bf48927c30f3244" id="r_a505892bd6b9ed4865bf48927c30f3244"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a505892bd6b9ed4865bf48927c30f3244">gpu_nvidia_hardware_sampler</a> (std::size_t device_id, <a class="el" href="sample__category_8hpp.html#a2ed4527033451618bb855b67d3b4600b">sample_category</a> category=<a class="el" href="sample__category_8hpp.html#a2ed4527033451618bb855b67d3b4600baa181a603769c1f98ad927e7367c7aa51">sample_category::all</a>)</td></tr>
+<tr class="memitem:a505892bd6b9ed4865bf48927c30f3244" id="r_a505892bd6b9ed4865bf48927c30f3244"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a505892bd6b9ed4865bf48927c30f3244">gpu_nvidia_hardware_sampler</a> (std::size_t <a class="el" href="#af2eef8fa0b7c9a83ce0c5719f4e1eadd">device_id</a>, <a class="el" href="sample__category_8hpp.html#a2ed4527033451618bb855b67d3b4600b">sample_category</a> category=<a class="el" href="sample__category_8hpp.html#a2ed4527033451618bb855b67d3b4600baa181a603769c1f98ad927e7367c7aa51">sample_category::all</a>)</td></tr>
 <tr class="memdesc:a505892bd6b9ed4865bf48927c30f3244"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a new NVIDIA GPU hardware sampler for device <code class="param">device_id</code> with the default sampling interval.  <br /></td></tr>
 <tr class="memitem:ae709ffe9ecde17bdd1ef70dc1545b79c" id="r_ae709ffe9ecde17bdd1ef70dc1545b79c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae709ffe9ecde17bdd1ef70dc1545b79c">gpu_nvidia_hardware_sampler</a> (std::chrono::milliseconds <a class="el" href="classhws_1_1hardware__sampler.html#a8b5443dba48576e0f1fd5e77c57ed487">sampling_interval</a>, <a class="el" href="sample__category_8hpp.html#a2ed4527033451618bb855b67d3b4600b">sample_category</a> category=<a class="el" href="sample__category_8hpp.html#a2ed4527033451618bb855b67d3b4600baa181a603769c1f98ad927e7367c7aa51">sample_category::all</a>)</td></tr>
 <tr class="memdesc:ae709ffe9ecde17bdd1ef70dc1545b79c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a new NVIDIA GPU hardware sampler for the default device with the <code class="param">sampling_interval</code>.  <br /></td></tr>
-<tr class="memitem:a8f0c8c67defa1431a70b3ffeba546786" id="r_a8f0c8c67defa1431a70b3ffeba546786"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f0c8c67defa1431a70b3ffeba546786">gpu_nvidia_hardware_sampler</a> (std::size_t device_id, std::chrono::milliseconds <a class="el" href="classhws_1_1hardware__sampler.html#a8b5443dba48576e0f1fd5e77c57ed487">sampling_interval</a>, <a class="el" href="sample__category_8hpp.html#a2ed4527033451618bb855b67d3b4600b">sample_category</a> category=<a class="el" href="sample__category_8hpp.html#a2ed4527033451618bb855b67d3b4600baa181a603769c1f98ad927e7367c7aa51">sample_category::all</a>)</td></tr>
+<tr class="memitem:a8f0c8c67defa1431a70b3ffeba546786" id="r_a8f0c8c67defa1431a70b3ffeba546786"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f0c8c67defa1431a70b3ffeba546786">gpu_nvidia_hardware_sampler</a> (std::size_t <a class="el" href="#af2eef8fa0b7c9a83ce0c5719f4e1eadd">device_id</a>, std::chrono::milliseconds <a class="el" href="classhws_1_1hardware__sampler.html#a8b5443dba48576e0f1fd5e77c57ed487">sampling_interval</a>, <a class="el" href="sample__category_8hpp.html#a2ed4527033451618bb855b67d3b4600b">sample_category</a> category=<a class="el" href="sample__category_8hpp.html#a2ed4527033451618bb855b67d3b4600baa181a603769c1f98ad927e7367c7aa51">sample_category::all</a>)</td></tr>
 <tr class="memdesc:a8f0c8c67defa1431a70b3ffeba546786"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a new NVIDIA GPU hardware sampler for device <code class="param">device_id</code> with the <code class="param">sampling_interval</code>.  <br /></td></tr>
 <tr class="memitem:a62d0b38ad85d2d0641827f557468aa54" id="r_a62d0b38ad85d2d0641827f557468aa54"><td class="memItemLeft" align="right" valign="top"><a id="a62d0b38ad85d2d0641827f557468aa54" name="a62d0b38ad85d2d0641827f557468aa54"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>gpu_nvidia_hardware_sampler</b> (const gpu_nvidia_hardware_sampler &amp;)=delete</td></tr>
@@ -149,6 +149,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ab7786c64ab0e6395d3b17c273433f719"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the memory related NVIDIA GPU samples of this hardware sampler.  <br /></td></tr>
 <tr class="memitem:ae6ec0e02114b8e9f6e5743a6fa86d843" id="r_ae6ec0e02114b8e9f6e5743a6fa86d843"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="classhws_1_1nvml__temperature__samples.html">nvml_temperature_samples</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae6ec0e02114b8e9f6e5743a6fa86d843">temperature_samples</a> () const noexcept</td></tr>
 <tr class="memdesc:ae6ec0e02114b8e9f6e5743a6fa86d843"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the temperature related NVIDIA GPU samples of this hardware sampler.  <br /></td></tr>
+<tr class="memitem:af2eef8fa0b7c9a83ce0c5719f4e1eadd" id="r_af2eef8fa0b7c9a83ce0c5719f4e1eadd"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af2eef8fa0b7c9a83ce0c5719f4e1eadd">device_id</a> () const noexcept</td></tr>
+<tr class="memdesc:af2eef8fa0b7c9a83ce0c5719f4e1eadd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the CUDA device index this hardware sampler was constructed with.  <br /></td></tr>
+<tr class="memitem:a7756b47532007989acd7e190679139eb" id="r_a7756b47532007989acd7e190679139eb"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7756b47532007989acd7e190679139eb">pci_bus_id</a> () const</td></tr>
+<tr class="memdesc:a7756b47532007989acd7e190679139eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the PCI bus ID (e.g. <span class="tt">"0000:c1:00.0"</span>) of the physical device this hardware sampler actually measures.  <br /></td></tr>
 <tr class="memitem:afb2c329f71ea36385b6dffaca4a1fdf9" id="r_afb2c329f71ea36385b6dffaca4a1fdf9"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb2c329f71ea36385b6dffaca4a1fdf9">device_identification</a> () const final</td></tr>
 <tr class="memdesc:afb2c329f71ea36385b6dffaca4a1fdf9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the unique device identification. Can be used as unique key in the YAML string.     <br /></td></tr>
 <tr class="memitem:aaadefb6ec9319efed37ee6336252dd0f" id="r_aaadefb6ec9319efed37ee6336252dd0f"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaadefb6ec9319efed37ee6336252dd0f">samples_only_as_yaml_string</a> () const final</td></tr>
@@ -210,6 +214,9 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:aa48b2e8288f0d3fdb49a1b58e266380a" id="r_aa48b2e8288f0d3fdb49a1b58e266380a"><td class="memItemLeft" align="right" valign="top"><a id="aa48b2e8288f0d3fdb49a1b58e266380a" name="aa48b2e8288f0d3fdb49a1b58e266380a"></a>
 <a class="el" href="classhws_1_1detail_1_1nvml__device__handle.html">detail::nvml_device_handle</a>&#160;</td><td class="memItemRight" valign="bottom"><b>device_</b> {}</td></tr>
 <tr class="memdesc:aa48b2e8288f0d3fdb49a1b58e266380a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The device handle for the device to sample. <br /></td></tr>
+<tr class="memitem:a9f0fdc58697397c7882d52123f0bcb1d" id="r_a9f0fdc58697397c7882d52123f0bcb1d"><td class="memItemLeft" align="right" valign="top"><a id="a9f0fdc58697397c7882d52123f0bcb1d" name="a9f0fdc58697397c7882d52123f0bcb1d"></a>
+std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>device_id_</b> {}</td></tr>
+<tr class="memdesc:a9f0fdc58697397c7882d52123f0bcb1d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The CUDA device index this hardware sampler was constructed with. <br /></td></tr>
 <tr class="memitem:a8b9aae8a58e9070c995028de67bb925e" id="r_a8b9aae8a58e9070c995028de67bb925e"><td class="memItemLeft" align="right" valign="top"><a id="a8b9aae8a58e9070c995028de67bb925e" name="a8b9aae8a58e9070c995028de67bb925e"></a>
 <a class="el" href="classhws_1_1nvml__general__samples.html">nvml_general_samples</a>&#160;</td><td class="memItemRight" valign="bottom"><b>general_samples_</b> {}</td></tr>
 <tr class="memdesc:a8b9aae8a58e9070c995028de67bb925e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The general NVIDIA GPU samples. <br /></td></tr>
@@ -255,12 +262,8 @@ const <a class="el" href="sample__category_8hpp.html#a2ed4527033451618bb855b67d3
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-static-attribs" class="groupheader"><a id="pri-static-attribs" name="pri-static-attribs"></a>
 Static Private Attributes</h2></td></tr>
-<tr class="memitem:a32652d951bb42f91553766a2911ec230" id="r_a32652d951bb42f91553766a2911ec230"><td class="memItemLeft" align="right" valign="top"><a id="a32652d951bb42f91553766a2911ec230" name="a32652d951bb42f91553766a2911ec230"></a>
-static std::atomic&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>instances_</b> { 0 }</td></tr>
-<tr class="memdesc:a32652d951bb42f91553766a2911ec230"><td class="mdescLeft">&#160;</td><td class="mdescRight">The total number of currently active NVIDIA GPU hardware samplers. <br /></td></tr>
-<tr class="memitem:a883e079d8439ce8d6c0f6bf698549fc6" id="r_a883e079d8439ce8d6c0f6bf698549fc6"><td class="memItemLeft" align="right" valign="top"><a id="a883e079d8439ce8d6c0f6bf698549fc6" name="a883e079d8439ce8d6c0f6bf698549fc6"></a>
-static std::atomic&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>init_finished_</b> { false }</td></tr>
-<tr class="memdesc:a883e079d8439ce8d6c0f6bf698549fc6"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if the NVML environment has been successfully initialized (only done by a single hardware sampler). <br /></td></tr>
+<tr class="memitem:ad6f31b68f47257c21760f4eb71152c1f" id="r_ad6f31b68f47257c21760f4eb71152c1f"><td class="memItemLeft" align="right" valign="top">static std::mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad6f31b68f47257c21760f4eb71152c1f">lifecycle_mutex_</a> {}</td></tr>
+<tr class="memitem:a14d253b7501111caabe3bf7bae1c9de5" id="r_a14d253b7501111caabe3bf7bae1c9de5"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a14d253b7501111caabe3bf7bae1c9de5">instances_</a> { 0 }</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A hardware sampler for NVIDIA GPUs. </p>
@@ -329,7 +332,7 @@ static std::atomic&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bott
 <p>Construct a new NVIDIA GPU hardware sampler for device <code class="param">device_id</code> with the default sampling interval. </p>
 <p>If this is the first NVIDIA GPU sampler, initializes the NVML environment. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">device_id</td><td>the ID of the device to sample </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">device_id</td><td>the CUDA device index of the device to sample (i.e., as enumerated by CUDA after applying <span class="tt">CUDA_VISIBLE_DEVICES</span>/<span class="tt">CUDA_DEVICE_ORDER</span>); internally mapped to the matching NVML device via its PCI bus ID </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">category</td><td>the sample categories that are enabled for hardware sampling (default: all) </td></tr>
   </table>
   </dd>
@@ -402,7 +405,7 @@ static std::atomic&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bott
 <p>Construct a new NVIDIA GPU hardware sampler for device <code class="param">device_id</code> with the <code class="param">sampling_interval</code>. </p>
 <p>If this is the first NVIDIA GPU sampler, initializes the NVML environment. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">device_id</td><td>the ID of the device to sample </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">device_id</td><td>the CUDA device index of the device to sample (i.e., as enumerated by CUDA after applying <span class="tt">CUDA_VISIBLE_DEVICES</span>/<span class="tt">CUDA_DEVICE_ORDER</span>); internally mapped to the matching NVML device via its PCI bus ID </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">sampling_interval</td><td>the used sampling interval </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">category</td><td>the sample categories that are enabled for hardware sampling (default: all) </td></tr>
   </table>
@@ -577,6 +580,65 @@ static std::atomic&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bott
 
 <p>Return the temperature related NVIDIA GPU samples of this hardware sampler. </p>
 <dl class="section return"><dt>Returns</dt><dd>the temperature related NVIDIA GPU samples (<span class="tt">[[nodiscard]]</span>) </dd></dl>
+
+</div>
+</div>
+<a id="af2eef8fa0b7c9a83ce0c5719f4e1eadd" name="af2eef8fa0b7c9a83ce0c5719f4e1eadd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af2eef8fa0b7c9a83ce0c5719f4e1eadd">&#9670;&#160;</a></span>device_id()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t hws::gpu_nvidia_hardware_sampler::device_id </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Return the CUDA device index this hardware sampler was constructed with. </p>
+<p>Purely local/informational: this index is only used once, at construction, to resolve the NVML device handle this sampler actually operates on (see <span class="tt">nvmlDeviceGetHandleByIndex</span>) - since <span class="tt">CUDA_VISIBLE_DEVICES</span> isn't respected by NVML's own device enumeration, this CUDA-relative index is <b>not</b> guaranteed to identify the same physical device as <span class="tt">hws::detail::nvidia_device_pci_bus_id(device_id())</span> would. Use <span class="tt"><a class="el" href="#a7756b47532007989acd7e190679139eb" title="Return the PCI bus ID (e.g. &quot;0000:c1:00.0&quot;) of the physical device this hardware sampler actually mea...">pci_bus_id()</a></span> to identify the actual physical device this sampler measures. </p><dl class="section return"><dt>Returns</dt><dd>the CUDA device index (<span class="tt">[[nodiscard]]</span>) </dd></dl>
+
+</div>
+</div>
+<a id="a7756b47532007989acd7e190679139eb" name="a7756b47532007989acd7e190679139eb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7756b47532007989acd7e190679139eb">&#9670;&#160;</a></span>pci_bus_id()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string hws::gpu_nvidia_hardware_sampler::pci_bus_id </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Return the PCI bus ID (e.g. <span class="tt">"0000:c1:00.0"</span>) of the physical device this hardware sampler actually measures. </p>
+<p>Queried via <span class="tt">nvmlDeviceGetPciInfo_v3()</span> on this sampler's already-resolved NVML device handle, so - unlike combining <span class="tt"><a class="el" href="#af2eef8fa0b7c9a83ce0c5719f4e1eadd" title="Return the CUDA device index this hardware sampler was constructed with.">device_id()</a></span> with a different API family (e.g. CUDA's <span class="tt">cudaDeviceGetPCIBusId()</span>)</p><ul>
+<li>this is guaranteed to identify the exact physical device being sampled, even though <span class="tt">CUDA_VISIBLE_DEVICES</span> and NVML's device enumeration can otherwise diverge. Matches the format used by <span class="tt">enumerate_all_nvidia_gpu_pci_bus_ids()</span>. <dl class="section return"><dt>Returns</dt><dd>the PCI bus ID (<span class="tt">[[nodiscard]]</span>) </dd></dl>
+</li>
+</ul>
 
 </div>
 </div>
@@ -1306,6 +1368,54 @@ static std::atomic&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bott
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Returns <span class="tt">true</span> if <code class="param">category</code> is enabled for sampling, otherwise <span class="tt">false</span> (<span class="tt">[[nodiscard]]</span>) </dd></dl>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="ad6f31b68f47257c21760f4eb71152c1f" name="ad6f31b68f47257c21760f4eb71152c1f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad6f31b68f47257c21760f4eb71152c1f">&#9670;&#160;</a></span>lifecycle_mutex_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::mutex hws::gpu_nvidia_hardware_sampler::lifecycle_mutex_ {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Guards <span class="tt"><a class="el" href="#a14d253b7501111caabe3bf7bae1c9de5">instances_</a></span> and every <span class="tt">nvmlInit()</span>/<span class="tt">nvmlShutdown()</span> call, so that the "first instance initializes,
+last instance shuts down" decision and the actual init/shutdown call happen as one atomic step - a busy-wait on a plain flag can't do this: a failing first <span class="tt">nvmlInit()</span> never sets it, permanently stranding every waiter, and nothing prevents a shutdown from racing a concurrent init. </p>
+
+</div>
+</div>
+<a id="a14d253b7501111caabe3bf7bae1c9de5" name="a14d253b7501111caabe3bf7bae1c9de5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a14d253b7501111caabe3bf7bae1c9de5">&#9670;&#160;</a></span>instances_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int hws::gpu_nvidia_hardware_sampler::instances_ { 0 }</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The total number of currently active NVIDIA GPU hardware samplers; only ever read/written while holding <span class="tt"><a class="el" href="#ad6f31b68f47257c21760f4eb71152c1f">lifecycle_mutex_</a></span>. </p>
 
 </div>
 </div>

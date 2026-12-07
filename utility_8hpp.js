@@ -14,6 +14,8 @@ var utility_8hpp =
     [ "hws::detail::split_as", "utility_8hpp.html#a716bdb8971e3239fad4116458aeb22c5", null ],
     [ "hws::detail::map_entry_to_string", "utility_8hpp.html#a92ff0ecf1a66e60c48753ea7a3f131c0", null ],
     [ "hws::detail::quote", "utility_8hpp.html#a871f59eb0f9e358a43ec34e4850444ad", null ],
+    [ "hws::detail::indent_lines", "utility_8hpp.html#ac684a75d381e86cafd7f4239ca2a9acb", null ],
+    [ "hws::detail::format_pci_bus_id", "utility_8hpp.html#a570be46583520c4a534d84bfe53090ff", null ],
     [ "hws::detail::duration_from_reference_time", "utility_8hpp.html#ac5bcae4cb188b66d355a77991985710c", null ],
     [ "hws::detail::durations_from_reference_time", "utility_8hpp.html#a45be9d15706ead6c4da6e9fde69ace44", null ],
     [ "hws::detail::time_points_to_epoch", "utility_8hpp.html#aebc91965f0abd19bd85c6e369331d243", null ],
