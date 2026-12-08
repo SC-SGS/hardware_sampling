@@ -12,8 +12,13 @@
 #define HWS_GPU_AMD_UTILITY_HPP_
 #pragma once
 
-#include "fmt/format.h"         // fmt::format
-#include "rocm_smi/rocm_smi.h"  // ROCm SMI runtime functions
+#include "fmt/format.h"  // fmt::format
+
+#if defined(HWS_FOR_AMD_GPUS_VIA_AMD_SMI)
+    #include "amd_smi/amdsmi.h"  // AMD SMI runtime functions
+#elif defined(HWS_FOR_AMD_GPUS_VIA_ROCM_SMI)
+    #include "rocm_smi/rocm_smi.h"  // ROCm SMI runtime functions
+#endif
 
 #include <stdexcept>  // std::runtime_error
 #include <string>     // std::string
@@ -26,6 +31,11 @@
 namespace hws::detail {
 
 /**
+ * @def HWS_AMD_SMI_ERROR_CHECK
+ * @brief Defines the `HWS_AMD_SMI_ERROR_CHECK` macro if `HWS_ERROR_CHECKS_ENABLED` is defined, does nothing otherwise.
+ * @details Throws an exception if an AMD SMI call returns with an error. Additionally outputs a more concrete error string if possible.
+ */
+/**
  * @def HWS_ROCM_SMI_ERROR_CHECK
  * @brief Defines the `HWS_ROCM_SMI_ERROR_CHECK` macro if `HWS_ERROR_CHECKS_ENABLED` is defined, does nothing otherwise.
  * @details Throws an exception if a ROCm SMI call returns with an error. Additionally outputs a more concrete error string if possible.
@@ -36,19 +46,37 @@ namespace hws::detail {
  * @details Throws an exception if a HIP call returns with an error. Additionally outputs a more concrete error string.
  */
 #if defined(HWS_ERROR_CHECKS_ENABLED)
-    #define HWS_ROCM_SMI_ERROR_CHECK(rocm_smi_func)                                                                                                \
-        {                                                                                                                                          \
-            const rsmi_status_t errc = rocm_smi_func;                                                                                              \
-            if (errc != RSMI_STATUS_SUCCESS) {                                                                                                     \
-                const char *error_string;                                                                                                          \
-                const rsmi_status_t ret = rsmi_status_string(errc, &error_string);                                                                 \
-                if (ret == RSMI_STATUS_SUCCESS) {                                                                                                  \
-                    throw std::runtime_error{ fmt::format("Error in ROCm SMI function call \"{}\": {}", #rocm_smi_func, error_string) };           \
-                } else {                                                                                                                           \
-                    throw std::runtime_error{ fmt::format("Error in ROCm SMI function call \"{}\": {}", #rocm_smi_func, static_cast<int>(errc)) }; \
-                }                                                                                                                                  \
-            }                                                                                                                                      \
-        }
+    #if defined(HWS_FOR_AMD_GPUS_VIA_AMD_SMI)
+        #define HWS_AMD_SMI_ERROR_CHECK(amd_smi_func)                                                                                                \
+            {                                                                                                                                        \
+                const amdsmi_status_t errc = amd_smi_func;                                                                                           \
+                if (errc != AMDSMI_STATUS_SUCCESS) {                                                                                                 \
+                    const char *error_string = nullptr;                                                                                              \
+                    const amdsmi_status_t ret = amdsmi_status_code_to_string(errc, &error_string);                                                   \
+                    if (ret == AMDSMI_STATUS_SUCCESS && error_string != nullptr) {                                                                   \
+                        throw std::runtime_error{ fmt::format("Error in AMD SMI function call \"{}\": {}", #amd_smi_func, error_string) };           \
+                    } else {                                                                                                                         \
+                        throw std::runtime_error{ fmt::format("Error in AMD SMI function call \"{}\": {}", #amd_smi_func, static_cast<int>(errc)) }; \
+                    }                                                                                                                                \
+                }                                                                                                                                    \
+            }
+    #endif
+
+    #if defined(HWS_FOR_AMD_GPUS_VIA_ROCM_SMI)
+        #define HWS_ROCM_SMI_ERROR_CHECK(rocm_smi_func)                                                                                                \
+            {                                                                                                                                          \
+                const rsmi_status_t errc = rocm_smi_func;                                                                                              \
+                if (errc != RSMI_STATUS_SUCCESS) {                                                                                                     \
+                    const char *error_string;                                                                                                          \
+                    const rsmi_status_t ret = rsmi_status_string(errc, &error_string);                                                                 \
+                    if (ret == RSMI_STATUS_SUCCESS) {                                                                                                  \
+                        throw std::runtime_error{ fmt::format("Error in ROCm SMI function call \"{}\": {}", #rocm_smi_func, error_string) };           \
+                    } else {                                                                                                                           \
+                        throw std::runtime_error{ fmt::format("Error in ROCm SMI function call \"{}\": {}", #rocm_smi_func, static_cast<int>(errc)) }; \
+                    }                                                                                                                                  \
+                }                                                                                                                                      \
+            }
+    #endif
 
     #define HWS_HIP_ERROR_CHECK(hip_func)                                                                                             \
         {                                                                                                                             \
@@ -59,12 +87,30 @@ namespace hws::detail {
         }
 
 #else
-    #define HWS_ROCM_SMI_ERROR_CHECK(rocm_smi_func) rocm_smi_func;
+    #if defined(HWS_FOR_AMD_GPUS_VIA_AMD_SMI)
+        #define HWS_AMD_SMI_ERROR_CHECK(amd_smi_func) amd_smi_func;
+    #endif
+    #if defined(HWS_FOR_AMD_GPUS_VIA_ROCM_SMI)
+        #define HWS_ROCM_SMI_ERROR_CHECK(rocm_smi_func) rocm_smi_func;
+    #endif
     #define HWS_HIP_ERROR_CHECK(hip_func)                \
         {                                                \
             [[maybe_unused]] hipError_t errc = hip_func; \
         }
 #endif
+
+#if defined(HWS_FOR_AMD_GPUS_VIA_AMD_SMI)
+
+/**
+ * @brief Convert the performance level value (`amdsmi_dev_perf_level_t`) to a string.
+ * @param[in] perf_level the performance level to convert to a string
+ * @return the performance level as string (`[[nodiscard]]`)
+ */
+[[nodiscard]] std::string performance_level_to_string(amdsmi_dev_perf_level_t perf_level);
+
+#endif
+
+#if defined(HWS_FOR_AMD_GPUS_VIA_ROCM_SMI)
 
 /**
  * @brief Convert the performance level value (`rsmi_dev_perf_level_t`) to a string.
@@ -72,6 +118,8 @@ namespace hws::detail {
  * @return all event throttle reasons (`[[nodiscard]]`)
  */
 [[nodiscard]] std::string performance_level_to_string(rsmi_dev_perf_level_t perf_level);
+
+#endif
 
 /**
  * @brief Return the PCI bus ID (e.g. `"0000:c1:00.0"`) of the AMD GPU device with the given HIP @p local_index.

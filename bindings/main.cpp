@@ -71,6 +71,15 @@ PYBIND11_MODULE(HardwareSampling, m) {
     init_gpu_amd_hardware_sampler(m);
 #endif
     m.def("has_gpu_amd_hardware_sampler", []() { return HWS_IS_DEFINED(HWS_FOR_AMD_GPUS_ENABLED); });
+    m.def("gpu_amd_smi_library", []() -> py::object {
+#if defined(HWS_FOR_AMD_GPUS_VIA_AMD_SMI)
+        return py::str{ "amd_smi" };
+#elif defined(HWS_FOR_AMD_GPUS_VIA_ROCM_SMI)
+        return py::str{ "rocm_smi" };
+#else
+        return py::none{};
+#endif
+    }, "the library used to sample AMD GPUs: \"amd_smi\", \"rocm_smi\", or None if AMD GPU sampling is disabled");
 
     // Intel GPU sampling
 #if defined(HWS_FOR_INTEL_GPUS_ENABLED)
