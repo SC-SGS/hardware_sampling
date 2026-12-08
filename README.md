@@ -328,8 +328,10 @@ current clock frequencies, temperatures, or memory consumption.
 sampler exists or MPI support is enabled, since ROCm SMI's energy counter can't be queried in parallel by multiple
 samplers (see the CMake option `HWS_AMD_GPU_ENERGY_SOURCE`).
 
-**Note:** for AMD GPUs using AMD SMI, `power_usage` is reported in whole W (ROCm SMI: µW resolution) and all temperatures
-in whole °C (ROCm SMI: m°C resolution), since AMD SMI only provides these values with this resolution. Additionally,
+**Note:** for AMD GPUs using AMD SMI, `power_usage` is always reported in whole W and all temperatures in whole °C, since
+AMD SMI only provides these values with this resolution. Depending on the GPU, ROCm SMI may report them with a higher
+resolution (µW or m°C); on GPUs whose driver only reports whole W and °C (e.g., an AMD Instinct MI210), both libraries
+return the same values. Additionally,
 the general `memory_utilization` sample is the memory controller (UMC) activity, since AMD SMI has no direct equivalent
 of ROCm SMI's memory busy percentage.
 
