@@ -1,0 +1,65 @@
+---
+
+rank: 0
+
+sampler_0:
+  device_identification: "cpu_device"
+  version: "1.2.0"
+  start_time: "2026-12-15 10:00:00"
+  events:
+    time_points:
+      unit: "s"
+      values: [0, 2.0]
+    names: ["sampling_started", "sampling_stopped"]
+  sampling_interval:
+    unit: "ms"
+    values: 1000
+  time_points:
+    unit: "s"
+    values: [0, 1, 2]
+  power:
+    power_usage:
+      unit: "W"
+      values: [100, 100, 100]
+sampler_1:
+  device_identification: "gpu_amd_device_0"
+  version: "1.2.0"
+  start_time: "2026-12-15 10:00:00"
+  events:
+    time_points:
+      unit: "s"
+      values: [0, 2.0]
+    names: ["sampling_started", "sampling_stopped"]
+  sampling_interval:
+    unit: "ms"
+    values: 1000
+  time_points:
+    unit: "s"
+    values: [0, 1, 2]
+  power:
+    power_total_energy_consumption:
+      unit: "J"
+      values: [0, 300, 600]
+---
+
+rank: 1
+
+sampler_0:
+  device_identification: "cpu_device"
+  version: "1.2.0"
+  start_time: "2026-12-15 10:00:00"
+  events:
+    time_points:
+      unit: "s"
+      values: [0, 2.0]
+    names: ["sampling_started", "sampling_stopped"]
+  sampling_interval:
+    unit: "ms"
+    values: 1000
+  time_points:
+    unit: "s"
+    values: [0, 1, 2]
+  power:
+    power_usage:
+      unit: "W"
+      values: [50, 50, 50]

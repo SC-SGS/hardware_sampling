@@ -59,3 +59,7 @@ CTestTestfile.cmake
 
 # auto-generated version header
 include/hws/version.hpp
+# Python ================================
+__pycache__/
+*.pyc
+.pytest_cache/

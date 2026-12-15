@@ -51,9 +51,21 @@ jobs:
           path: dist/
       - name: Install from sdist and import
         run: |
-          python -m pip install dist/*.tar.gz
+          python -m pip install "$(ls dist/*.tar.gz)[test]"
           cd "${RUNNER_TEMP}"
-          python -c "import HardwareSampling as hws; print(hws.__version__)"
+          python -c "import HardwareSampling as hws; print(hws.__version__, hws.available_samplers())"
+      - name: Smoke test the hws command line interface
+        run: |
+          cd "${RUNNER_TEMP}"
+          hws info
+          hws run --interval 50 --json -o track.yaml -- python -c "import time; time.sleep(0.5)"
+          hws summarize track.yaml
+      - name: Run the Python tests shipped in the sdist
+        run: |
+          mkdir -p "${RUNNER_TEMP}/src"
+          tar -xzf dist/*.tar.gz -C "${RUNNER_TEMP}/src" --strip-components=1
+          cd "${RUNNER_TEMP}"
+          python -m pytest -v "${RUNNER_TEMP}/src/tests/python"
 
   publish-testpypi:
     if: github.event_name != 'release'

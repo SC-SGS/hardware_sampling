@@ -1,0 +1,52 @@
+---
+
+device_identification: "cray_pm_counters"
+
+version: "1.2.0"
+
+start_time: "2026-12-15 10:00:00"
+
+events:
+  time_points:
+    unit: "s"
+    values: [0, 1.0, 2.0]
+  names: ["sampling_started", "solve", "sampling_stopped"]
+
+sampling_interval:
+  unit: "ms"
+  values: 1000
+
+time_points:
+  unit: "s"
+  values: [0, 1, 2]
+
+general:
+  freshness:
+    unit: "int"
+    source: "/sys/cray/pm_counters/freshness"
+    values: [1, 2, 3]
+  power_cap:
+    unit: "W"
+    source: "/sys/cray/pm_counters/power_cap"
+    values: 0
+power:
+  accel0_energy:
+    unit: "J"
+    source: "/sys/cray/pm_counters/accel0_energy"
+    values: [0, 200, 500]
+    timestamps_us: [1, 2, 3]
+  energy:
+    unit: "J"
+    source: "/sys/cray/pm_counters/energy"
+    values: [10000, 10500, 11500]
+    timestamps_us: [1, 2, 3]
+  power:
+    unit: "W"
+    source: "/sys/cray/pm_counters/power"
+    values: [500, 500, 1000]
+    timestamps_us: [1, 2, 3]
+
+device_correlation_hints:
+  note: "UNVERIFIED heuristic"
+  verified: false
+  accel_indices_discovered: [0]

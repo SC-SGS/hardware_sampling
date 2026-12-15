@@ -1,0 +1,30 @@
+---
+
+device_identification: "cpu_device"
+
+version: "1.2.0"
+
+start_time: "2026-12-15 10:00:00"
+
+events:
+  time_points:
+    unit: "s"
+    values: [0, 2.0]
+  names: ["sampling_started", "sampling_stopped"]
+
+sampling_interval:
+  unit: "ms"
+  values: 1000
+
+time_points:
+  unit: "s"
+  values: [0, 1, 2]
+
+general:
+  num_threads:
+    unit: "int"
+    values: 8
+power:
+  power_usage:
+    unit: "W"
+    values: [10, 30, 10]

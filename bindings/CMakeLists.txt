@@ -122,7 +122,12 @@ install(TARGETS ${HWS_PYTHON_BINDINGS_LIBRARY_NAME}
         LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"  # all shared lib files
 )
 
-# install the __init__.py file so Python recognizes the package when installed via pip
-install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/__init__.py"
+# install the pure Python files (__init__.py so Python recognizes the package when installed via pip,
+# the summary helpers, and the "hws" command line interface)
+install(FILES
+        "${CMAKE_CURRENT_SOURCE_DIR}/__init__.py"
+        "${CMAKE_CURRENT_SOURCE_DIR}/__main__.py"
+        "${CMAKE_CURRENT_SOURCE_DIR}/summary.py"
+        "${CMAKE_CURRENT_SOURCE_DIR}/cli.py"
         DESTINATION "${CMAKE_INSTALL_LIBDIR}"
 )

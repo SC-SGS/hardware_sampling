@@ -74,6 +74,16 @@ void init_hardware_sampler(py::module_ &m) {
 #endif
         .def("as_yaml_string", &hws::hardware_sampler::as_yaml_string, "return all hardware samples including additional information like events as YAML string")
         .def("samples_only_as_yaml_string", &hws::hardware_sampler::samples_only_as_yaml_string, "return all hardware samples as YAML string")
+        .def("__enter__", [](hws::hardware_sampler &self) -> hws::hardware_sampler & {
+            if (!self.has_sampling_started()) {
+                self.start_sampling();
+            }
+            return self; }, py::return_value_policy::reference, "start the hardware sampling when entering a with block")
+        .def("__exit__", [](hws::hardware_sampler &self, const py::args &) {
+            if (self.has_sampling_started() && !self.has_sampling_stopped()) {
+                self.stop_sampling();
+            }
+            return false; }, "stop the hardware sampling when leaving a with block")
         .def("__repr__", [](const hws::hardware_sampler &self) {
 #if defined(HWS_FOR_CPUS_ENABLED)
             if (dynamic_cast<const hws::cpu_hardware_sampler *>(&self)) {

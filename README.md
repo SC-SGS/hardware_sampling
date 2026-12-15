@@ -12,6 +12,7 @@ power/energy via the `/sys/cray/pm_counters` sysfs interface.
 [Quickstart](#quickstart) ·
 [Getting Started](#getting-started) ·
 [Available samples](#available-samples) ·
+[Command line](#command-line-interface) ·
 [Visualizer](#visualizing-the-results)
 
 ## Features
@@ -21,6 +22,8 @@ power/energy via the `/sys/cray/pm_counters` sysfs interface.
   and Intel (Level Zero) GPUs, as well as Cray/HPE `pm_counters`
 - Events (`add_event`) to mark program phases in the recorded data
 - Optional MPI support: sample every rank or each node's devices exactly once
+- `hws` command line tool: sample any program without code changes (`hws run -- ./app`) and get a compact (JSON) summary
+  with the consumed energy and per-phase power
 - YAML output, which can be turned into interactive HTML reports with [hws_visualizer](https://github.com/SC-SGS/hws_visualizer)
 
 ## Quickstart
@@ -42,6 +45,13 @@ sampler.dump_yaml("track.yaml")
 The `pip` installation builds the package from source and only supports the hardware whose vendor libraries were found
 during the installation, see [Installing via pip](#installing-via-pip).
 A more complete example including a plot can be found [below](#example-python-usage).
+
+Or, without changing any code, from the command line:
+
+```bash
+hws info                                  # compiled backends, visible devices, setup hints
+hws run -o track.yaml -- ./my_benchmark   # sample all devices while the command runs, print a summary
+```
 
 ## Getting Started
 
@@ -471,6 +481,55 @@ flowchart LR
     B & C & D & E & F --> G[("YAML file")]
     G --> H["hws_visualizer (HTML report)"]
 ```
+
+## Command line interface
+
+Installing the Python package also installs the `hws` command (equivalent: `python -m HardwareSampling`):
+
+```bash
+hws info [--json]                        # version, compiled backends, MPI support, visible devices, setup hints
+hws run [options] -- <command> [args]    # sample all devices while <command> runs
+hws summarize track.yaml [--json]        # condense a YAML file written by hws
+```
+
+`hws run` samples every device found by the `SystemHardwareSampler` while the command runs, prints a summary
+(duration, energy, mean power, mean/min/max of every metric) and returns the exit code of the command. Options:
+
+| option                 | meaning                                                                                       |
+|------------------------|-----------------------------------------------------------------------------------------------|
+| `--interval MS`        | sampling interval in milliseconds (default: 100)                                              |
+| `-o FILE`              | write all samples to a YAML file (overwritten), e.g., for the [visualizer](#visualizing-the-results) |
+| `--json`               | print only a JSON summary on stdout; the command's own stdout is redirected to stderr          |
+| `--events-from-stdout` | every line `HWS_EVENT: <name>` printed by the command starts a new phase (event)              |
+
+With `--events-from-stdout`, phases can be marked from any language without linking against hws:
+
+```bash
+hws run --events-from-stdout --json -- python -c "
+print('HWS_EVENT: load', flush=True)
+...
+print('HWS_EVENT: compute', flush=True)
+..."
+```
+
+The summary then contains the duration, energy, and mean power of every phase.
+The same summary is available in Python:
+
+```python
+import HardwareSampling as hws
+
+with hws.SystemHardwareSampler() as sampler:   # starts on enter, stops on exit
+    sampler.add_event("compute")
+    ...  # your workload
+
+summary = hws.summarize(sampler)   # also accepts a YAML file path or a YAML string
+print(summary["total_energy_J"], [d["energy"] for d in summary["devices"] if "energy" in d])
+print(hws.format_summary(summary))
+```
+
+The energy is taken from the cumulative energy counter of a device if available (`power_total_energy_consumption`,
+or `energy` for Cray `pm_counters`), otherwise the power draw is integrated over time.
+`hws.available_samplers()` lists the sampler classes compiled into the installed package.
 
 ## Example Python usage
 

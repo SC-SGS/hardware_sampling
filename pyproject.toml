@@ -28,20 +28,33 @@ maintainers = [
     { name = "University of Stuttgart IPVS - SC", email = "sc@ipvs.uni-stuttgart.de" }
 ]
 requires-python = ">=3.8"
+keywords = ["hardware sampling", "energy", "power", "gpu", "cpu", "hpc", "benchmarking", "profiling", "nvml", "rocm", "level zero", "mpi"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
     "Environment :: GPU",
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: MIT License",
     "Natural Language :: English",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: C++",
-    "Programming Language :: Python :: 3"
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering",
+    "Topic :: System :: Benchmark",
+    "Topic :: System :: Hardware",
+    "Topic :: System :: Monitoring"
 ]
 # runtime dependencies
 # mpi4py is needed at build time (C headers) and at import time if hws was built with MPI support;
 # whether MPI is found is only known after CMake ran, hence it is always required
-dependencies = ["mpi4py>=4"]
+dependencies = ["mpi4py>=4", "PyYAML>=5.1"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+# the "hws" command line interface (hws info / hws run / hws summarize)
+[project.scripts]
+hws = "HardwareSampling.cli:main"
 # project specific URLs
 [project.urls]
 documentation = "https://sc-sgs.github.io/hardware_sampling/"

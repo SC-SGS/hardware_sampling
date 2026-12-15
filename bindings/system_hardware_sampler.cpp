@@ -117,8 +117,8 @@ void init_system_hardware_sampler(py::module_ &m) {
             for (auto &ptr : self.samplers()) {
                 out.push_back(ptr.get());
             }
-            return out; }, "get the hardware samplers available for the whole system")
-        .def("sampler", [](hws::system_hardware_sampler &self, const std::size_t idx) { return self.sampler(idx).get(); }, "get the i-th hardware sampler available for the whole system")
+            return out; }, py::return_value_policy::reference_internal, "get the hardware samplers available for the whole system (owned by this SystemHardwareSampler)")
+        .def("sampler", [](hws::system_hardware_sampler &self, const std::size_t idx) { return self.sampler(idx).get(); }, py::return_value_policy::reference_internal, "get the i-th hardware sampler available for the whole system")
         .def("dump_yaml", py::overload_cast<const std::string &>(&hws::system_hardware_sampler::dump_yaml, py::const_), "dump all hardware samples for all hardware samplers to the given YAML file")
         .def("as_yaml_string", &hws::system_hardware_sampler::as_yaml_string, "return all hardware samples for all hardware samplers as YAML string")
 #if defined(HWS_MPI_SUPPORT_ENABLED)
@@ -126,5 +126,15 @@ void init_system_hardware_sampler(py::module_ &m) {
                 const MPI_Comm comm = mpi_comm_from_python(py_comm);
                 self.dump_yaml_global(filename, comm); }, py::arg("filename"), py::arg("comm"), "Let MPI rank 0 dump the hardware samples of all hardware samplers of all MPI ranks to the given YAML file using the provided mpi4py communicator.")
 #endif
-        .def("__repr__", [](const hws::system_hardware_sampler &self) { return fmt::format("<hws.SystemHardwareSampler with {} samples>", self.num_samplers()); });
+        .def("__enter__", [](hws::system_hardware_sampler &self) -> hws::system_hardware_sampler & {
+            if (!self.has_sampling_started()) {
+                self.start_sampling();
+            }
+            return self; }, py::return_value_policy::reference, "start hardware sampling for all hardware samplers when entering a with block")
+        .def("__exit__", [](hws::system_hardware_sampler &self, const py::args &) {
+            if (self.has_sampling_started() && !self.has_sampling_stopped()) {
+                self.stop_sampling();
+            }
+            return false; }, "stop hardware sampling for all hardware samplers when leaving a with block")
+        .def("__repr__", [](const hws::system_hardware_sampler &self) { return fmt::format("<HardwareSampling.SystemHardwareSampler with {} samplers>", self.num_samplers()); });
 }

@@ -21,6 +21,6 @@ void init_relative_event(py::module_ &m) {
         .def_readonly("relative_time_point", &hws::detail::relative_event::relative_time_point, "read the relative time point associated to this event")
         .def_readonly("name", &hws::detail::relative_event::name, "read the name associated to this event")
         .def("__repr__", [](const hws::detail::relative_event &self) {
-            return fmt::format("<HardWareSampling.RelativeEvent with {{ time_point: {}, name: {} }}>", self.relative_time_point, self.name);
+            return fmt::format("<HardwareSampling.RelativeEvent with {{ time_point: {}, name: {} }}>", self.relative_time_point, self.name);
         });
 }

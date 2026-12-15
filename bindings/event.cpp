@@ -21,6 +21,6 @@ void init_event(py::module_ &m) {
         .def_readonly("time_point", &hws::event::time_point, "read the time point associated to this event")
         .def_readonly("name", &hws::event::name, "read the name associated to this event")
         .def("__repr__", [](const hws::event &self) {
-            return fmt::format("<HardWareSampling.Event with {{ time_point: {}, name: {} }}>", self.time_point.time_since_epoch(), self.name);
+            return fmt::format("<HardwareSampling.Event with {{ time_point: {}, name: {} }}>", self.time_point.time_since_epoch(), self.name);
         });
 }

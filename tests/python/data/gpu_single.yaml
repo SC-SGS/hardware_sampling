@@ -1,0 +1,48 @@
+---
+
+device_identification: "gpu_nvidia_device_0"
+
+version: "1.2.0"
+
+start_time: "2026-12-15 10:00:00"
+
+events:
+  time_points:
+    unit: "s"
+    values: [0, 1.0, 3.0, 4.0]
+  names: ["sampling_started", "init", "compute", "sampling_stopped"]
+
+sampling_interval:
+  unit: "ms"
+  values: 1000
+
+time_points:
+  unit: "s"
+  values: [0, 1, 2, 3, 4]
+
+general:
+  name:
+    unit: "string"
+    values: "Test GPU"
+  compute_utilization:
+    unit: "percentage"
+    values: [0, 10, 100, 100, 0]
+clock:
+  clock_frequency:
+    unit: "MHz"
+    values: [500, 1000, 1500, 1500, 500]
+power:
+  power_usage:
+    unit: "W"
+    values: [50, 50, 250, 250, 50]
+  power_total_energy_consumption:
+    unit: "J"
+    values: [1000, 1050, 1300, 1550, 1600]
+memory:
+  memory_used:
+    unit: "B"
+    values: [100, 200, 300, 300, 100]
+temperature:
+  temperature:
+    unit: "°C"
+    values: [40, 45, 70, 75, 60]
