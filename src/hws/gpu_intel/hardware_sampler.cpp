@@ -57,15 +57,10 @@ gpu_intel_hardware_sampler::gpu_intel_hardware_sampler(const std::size_t device_
             if (errc != ZE_RESULT_SUCCESS) {
                 throw std::runtime_error{ fmt::format("Error in Level Zero function call \"zeInit\": {}", detail::to_result_string(errc)) };
             }
-#if defined(HWS_HAS_ZES_INIT)
-            // Sysman must be initialized explicitly (loader >= 1.19); without it every zes* call returns
-            // ZE_RESULT_ERROR_UNINITIALIZED and only the "general" samples would be available. Older loaders don't
-            // know about zesInit -> not fatal, the core device handle is used for Sysman calls in that case.
-            const ze_result_t zes_errc = zesInit(0);
-            if (zes_errc != ZE_RESULT_SUCCESS) {
-                std::cerr << fmt::format("Warning: Level Zero function \"zesInit\" failed: {}. Sysman metrics (power, clocks, temperature, memory) may be unavailable.", detail::to_result_string(zes_errc)) << std::endl;
-            }
-#endif
+            // Sysman must be initialized explicitly with loaders >= 1.19 (otherwise every zes* call returns
+            // ZE_RESULT_ERROR_UNINITIALIZED and only the "general" samples would be available); older loaders don't
+            // provide zesInit -> not fatal, see detail::init_sysman()
+            detail::init_sysman();
             initialized_ = true;
         }
     }

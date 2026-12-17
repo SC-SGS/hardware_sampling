@@ -12,9 +12,11 @@
 #include "level_zero/ze_api.h"   // Level Zero runtime functions
 #include "level_zero/zes_api.h"  // Level Zero runtime functions
 
+#include <atomic>       // std::atomic
 #include <cstddef>      // std::size_t
 #include <cstdint>      // std::uint32_t
 #include <cstdio>       // snprintf
+#include <cstring>      // std::memcmp
 #include <iostream>     // std::cerr, std::endl
 #include <optional>     // std::optional, std::nullopt
 #include <stdexcept>    // std::runtime_error
@@ -22,11 +24,110 @@
 #include <string_view>  // std::string_view
 #include <vector>       // std::vector
 
+#if defined(HWS_HAS_ZES_INIT)
+    #include <dlfcn.h>  // dlsym, RTLD_DEFAULT
+#endif
+
 #if defined(HWS_MPI_SUPPORT_ENABLED) && defined(HWS_FOR_INTEL_GPUS_ENABLED)
     #include "hws/visible_gpu_device.hpp"  // hws::detail::visible_gpu_device, hws::detail::device_backend_kind
 #endif
 
 namespace hws::detail {
+
+#if defined(HWS_HAS_ZES_INIT)
+namespace {
+
+// the Sysman functions are resolved at runtime: referencing them directly would add undefined symbols that make loading fail with older loaders
+using zes_init_fn = ze_result_t (*)(zes_init_flags_t);
+using zes_driver_get_fn = ze_result_t (*)(std::uint32_t *, zes_driver_handle_t *);
+using zes_device_get_fn = ze_result_t (*)(zes_driver_handle_t, std::uint32_t *, zes_device_handle_t *);
+
+template <typename Fn>
+Fn lookup_loader_function(const char *name) {
+    return reinterpret_cast<Fn>(dlsym(RTLD_DEFAULT, name));
+}
+
+/// `true` if zesInit succeeded, i.e., Sysman specific device handles must be used.
+std::atomic<bool> sysman_initialized{ false };
+
+}  // namespace
+#endif
+
+bool init_sysman() {
+#if defined(HWS_HAS_ZES_INIT)
+    const zes_init_fn zes_init = lookup_loader_function<zes_init_fn>("zesInit");
+    if (zes_init == nullptr) {
+        // old loader: Sysman doesn't have to be initialized separately, the core device handles can be used
+        return false;
+    }
+    if (const ze_result_t errc = zes_init(0); errc != ZE_RESULT_SUCCESS) {
+        std::cerr << fmt::format("Warning: Level Zero function \"zesInit\" failed: {}. Sysman metrics (power, clocks, temperature, memory) may be unavailable.", to_result_string(errc)) << std::endl;
+        return false;
+    }
+    sysman_initialized = true;
+    return true;
+#else
+    return false;
+#endif
+}
+
+zes_device_handle_t get_sysman_device(const ze_device_handle_t core_device, const std::size_t device_id) {
+    // fallback (old loader/headers or failing zesInit): the core handle is used for Sysman calls
+    zes_device_handle_t sysman_device = reinterpret_cast<zes_device_handle_t>(core_device);
+#if defined(HWS_HAS_ZES_INIT)
+    if (!sysman_initialized) {
+        return sysman_device;
+    }
+    const zes_driver_get_fn zes_driver_get = lookup_loader_function<zes_driver_get_fn>("zesDriverGet");
+    const zes_device_get_fn zes_device_get = lookup_loader_function<zes_device_get_fn>("zesDeviceGet");
+    if (zes_driver_get == nullptr || zes_device_get == nullptr) {
+        return sysman_device;
+    }
+
+    std::uint32_t zes_driver_count{ 0 };
+    if (zes_driver_get(&zes_driver_count, nullptr) != ZE_RESULT_SUCCESS || zes_driver_count == 0) {
+        return sysman_device;
+    }
+    std::vector<zes_driver_handle_t> zes_drivers(zes_driver_count);
+    if (zes_driver_get(&zes_driver_count, zes_drivers.data()) != ZE_RESULT_SUCCESS) {
+        return sysman_device;
+    }
+
+    ze_device_properties_t core_prop{};
+    core_prop.stype = ZE_STRUCTURE_TYPE_DEVICE_PROPERTIES;
+    const bool have_core_prop = zeDeviceGetProperties(core_device, &core_prop) == ZE_RESULT_SUCCESS;
+
+    for (zes_driver_handle_t zes_driver : zes_drivers) {
+        std::uint32_t zes_device_count{ 0 };
+        if (zes_device_get(zes_driver, &zes_device_count, nullptr) != ZE_RESULT_SUCCESS || zes_device_count == 0) {
+            continue;
+        }
+        std::vector<zes_device_handle_t> zes_devices(zes_device_count);
+        if (zes_device_get(zes_driver, &zes_device_count, zes_devices.data()) != ZE_RESULT_SUCCESS) {
+            continue;
+        }
+        // prefer matching by UUID, fall back to the same index
+        for (zes_device_handle_t zes_dev : zes_devices) {
+            zes_device_properties_t zes_prop{};
+            zes_prop.stype = ZES_STRUCTURE_TYPE_DEVICE_PROPERTIES;
+            if (have_core_prop && zesDeviceGetProperties(zes_dev, &zes_prop) == ZE_RESULT_SUCCESS
+                && std::memcmp(zes_prop.core.uuid.id, core_prop.uuid.id, ZE_MAX_DEVICE_UUID_SIZE) == 0) {
+                return zes_dev;
+            }
+        }
+        if (device_id < zes_devices.size()) {
+            if (zes_devices.size() > 1) {
+                std::cerr << fmt::format("Warning: Couldn't match the Sysman handle of GPU {} by UUID; falling back to the Sysman device with the same index.", device_id) << std::endl;
+            }
+            return zes_devices[device_id];
+        }
+        break;
+    }
+#else
+    static_cast<void>(device_id);
+#endif
+    return sysman_device;
+}
 
 std::optional<ze_driver_handle_t> get_gpu_driver() {
     // init level zero driver; always checked, a failing zeInit would otherwise lead to a null driver handle and a crash in zeDeviceGet

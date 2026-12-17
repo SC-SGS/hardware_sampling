@@ -21,7 +21,8 @@ if (NOT level_zero_FOUND)
 endif ()
 message(STATUS "Enable sampling of Intel GPU information using Level Zero.")
 
-# zesInit (Level Zero Sysman initialization, required by loaders >= 1.19) only exists in sufficiently new Level Zero headers
+# zesInit (Level Zero Sysman initialization, required by loaders >= 1.19) only exists in sufficiently new Level Zero headers;
+# the functions are looked up at runtime (dlsym), so that binaries also work with older loaders that don't export zesInit
 include(CheckSymbolExists)
 get_target_property(HWS_LEVEL_ZERO_INCLUDE_DIRS level_zero INTERFACE_INCLUDE_DIRECTORIES)
 set(CMAKE_REQUIRED_INCLUDES ${HWS_LEVEL_ZERO_INCLUDE_DIRS})
@@ -36,7 +37,7 @@ else ()
 endif ()
 
 # link against necessary libraries
-target_link_libraries(${HWS_LIBRARY_NAME} PRIVATE level_zero)
+target_link_libraries(${HWS_LIBRARY_NAME} PRIVATE level_zero ${CMAKE_DL_LIBS})
 
 # add source file to source file list
 target_sources(${HWS_LIBRARY_NAME} PRIVATE
