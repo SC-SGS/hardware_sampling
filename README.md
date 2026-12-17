@@ -17,7 +17,7 @@ power/energy via the `/sys/cray/pm_counters` sysfs interface.
 ## Features
 
 - C++17 library with Python bindings
-- Samples clock frequencies, power draw, energy, memory usage, and temperatures of CPUs and NVIDIA (NVML), AMD (ROCm SMI),
+- Samples clock frequencies, power draw, energy, memory usage, and temperatures of CPUs and NVIDIA (NVML), AMD (AMD SMI or ROCm SMI),
   and Intel (Level Zero) GPUs, as well as Cray/HPE `pm_counters`
 - Events (`add_event`) to mark program phases in the recorded data
 - Optional MPI support: sample every rank or each node's devices exactly once
@@ -63,8 +63,10 @@ Dependencies based on the hardware to sample:
   `subprocess.h`](https://github.com/sheredom/subprocess.h) library (automatically build during the CMake configuration
   if it couldn't be found using the respective `find_package` call)
 - if an NVIDIA GPU should be targeted: NVIDIA's Management Library [`NVML`](https://docs.nvidia.com/deploy/nvml-api/)
-- if an AMD GPU should be targeted: AMD's ROCm SMI library [
-  `rocm_smi_lib`](https://rocm.docs.amd.com/projects/rocm_smi_lib/en/latest/doxygen/html/modules.html)
+- if an AMD GPU should be targeted: HIP and AMD's [`AMD SMI`](https://rocm.docs.amd.com/projects/amdsmi/en/latest/)
+  library (preferred) or, as fallback, AMD's ROCm SMI library [
+  `rocm_smi_lib`](https://rocm.docs.amd.com/projects/rocm_smi_lib/en/latest/doxygen/html/modules.html) (not shipped
+  anymore with newer ROCm versions); see `HWS_AMD_GPU_SMI_LIBRARY`
 - if an Intel GPU should be targeted: Intel's [
   `Level Zero library`](https://oneapi-src.github.io/level-zero-spec/level-zero/latest/index.html)
 - if whole-node power/energy should be sampled via Cray/HPE's `pm_counters`: no additional library - only a Linux
@@ -110,7 +112,17 @@ The `[optional_options]` can be one or multiple of:
   - `AUTO`: check whether AMD GPU information can be sampled but **do not** fail if this is not the case
   - `OFF`: do not check whether AMD GPU information can be sampled
 
-- `HWS_AMD_GPU_ENERGY_SOURCE=AUTO|COUNTER|INTEGRATED` (default: `AUTO`): the source of the AMD GPU
+- `HWS_AMD_GPU_SMI_LIBRARY=AUTO|AMD_SMI|ROCM_SMI` (default: `AUTO`): the library used to sample AMD GPUs
+  - `AUTO`: use AMD SMI if it can be found, otherwise fall back to ROCm SMI
+  - `AMD_SMI`: use AMD SMI and fail if it can't be found
+  - `ROCM_SMI`: use ROCm SMI and fail if it can't be found
+
+  The sample classes of the AMD GPU sampler depend on the used library: `amd_smi_*_samples` (Python: `AmdSmi*Samples`)
+  with AMD SMI and `rocm_smi_*_samples` (Python: `RocmSmi*Samples`) with ROCm SMI. Both provide the same samples.
+  In Python, `gpu_amd_smi_library()` returns the used library (`"amd_smi"`, `"rocm_smi"`, or `None`).
+
+- `HWS_AMD_GPU_ENERGY_SOURCE=AUTO|COUNTER|INTEGRATED` (default: `AUTO`, **ROCm SMI only**; ignored with AMD SMI, which
+  always uses its energy counter if available): the source of the AMD GPU
   `power_total_energy_consumption` (ROCm SMI's energy counter can't be queried in parallel by multiple AMD GPU samplers)
   - `AUTO`: integrate the energy from `power_usage` if more than one AMD GPU sampler exists, otherwise use ROCm SMI's
     energy counter; if MPI support is enabled, always integrate the energy from `power_usage` (multiple MPI ranks on the
@@ -196,12 +208,12 @@ If the `fmt` library is not installed, it is downloaded from GitHub during the i
 #### GPU support with pip
 
 The vendor libraries are detected at build time, so they must be visible to CMake during `pip install`.
-Run `pip install -v` and check the CMake output for lines like `Cannot find NVML`, `Cannot find ROCm SMI`, or `Cannot find Level Zero`.
+Run `pip install -v` and check the CMake output for lines like `Cannot find NVML`, `Cannot find AMD SMI or ROCm SMI`, or `Cannot find Level Zero`.
 
 - **NVIDIA:** the CUDA toolkit (NVML) must be available during the installation, e.g., by loading the corresponding module
   or by adding the toolkit to `CMAKE_PREFIX_PATH`. Since the CUDA runtime is linked dynamically, it must also be found at
   runtime, otherwise `import HardwareSampling` fails with an error like `libcudart.so.<version>: cannot open shared object file`.
-- **AMD:** if ROCm SMI and HIP are not installed in a default location, point CMake to your ROCm installation, e.g.:
+- **AMD:** if AMD SMI (or ROCm SMI) and HIP are not installed in a default location, point CMake to your ROCm installation, e.g.:
   ```bash
   CMAKE_PREFIX_PATH=<path-to-rocm> pip install hws-sampler
   ```
@@ -312,9 +324,16 @@ current clock frequencies, temperatures, or memory consumption.
 | power_total_energy_consumption |   sampled   | J<br>(calculated via power_usage) |      J      | J<br>(calculated via power_usage if<br>power_total_energy_consumption isn't available) |                          J                           |
 | power_profile                  |   sampled   |                 -                 |     int     |                                          str                                           |                          -                           |
 
-**Note:** for AMD GPUs, `power_total_energy_consumption` is also calculated via `power_usage` if more than one AMD GPU
+**Note:** for AMD GPUs using ROCm SMI, `power_total_energy_consumption` is also calculated via `power_usage` if more than one AMD GPU
 sampler exists or MPI support is enabled, since ROCm SMI's energy counter can't be queried in parallel by multiple
 samplers (see the CMake option `HWS_AMD_GPU_ENERGY_SOURCE`).
+
+**Note:** for AMD GPUs using AMD SMI, `power_usage` is always reported in whole W and all temperatures in whole °C, since
+AMD SMI only provides these values with this resolution. Depending on the GPU, ROCm SMI may report them with a higher
+resolution (µW or m°C); on GPUs whose driver only reports whole W and °C (e.g., an AMD Instinct MI210), both libraries
+return the same values. Additionally,
+the general `memory_utilization` sample is the memory controller (UMC) activity, since AMD SMI has no direct equivalent
+of ROCm SMI's memory busy percentage.
 
 </details>
 
@@ -465,7 +484,7 @@ Each sampler records its samples in a dedicated thread and the results can be wr
 flowchart LR
     A["system_hardware_sampler"] --> B["CPU sampler"]
     A --> C["NVIDIA GPU sampler (NVML)"]
-    A --> D["AMD GPU sampler (ROCm SMI)"]
+    A --> D["AMD GPU sampler (AMD SMI or ROCm SMI)"]
     A --> E["Intel GPU sampler (Level Zero)"]
     A --> F["Cray pm_counters sampler"]
     B & C & D & E & F --> G[("YAML file")]

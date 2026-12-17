@@ -31,7 +31,11 @@
 
 #if defined(HWS_FOR_AMD_GPUS_ENABLED)
     #include "hws/gpu_amd/hardware_sampler.hpp"
-    #include "hws/gpu_amd/rocm_smi_samples.hpp"
+    #if defined(HWS_FOR_AMD_GPUS_VIA_AMD_SMI)
+        #include "hws/gpu_amd/amd_smi_samples.hpp"
+    #else
+        #include "hws/gpu_amd/rocm_smi_samples.hpp"
+    #endif
 #endif
 
 #if defined(HWS_FOR_INTEL_GPUS_ENABLED)
