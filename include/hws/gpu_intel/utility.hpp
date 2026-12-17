@@ -16,6 +16,7 @@
 #include "level_zero/ze_api.h"   // Level Zero runtime functions
 #include "level_zero/zes_api.h"  // Level Zero runtime functions
 
+#include <cstddef>     // std::size_t
 #include <cstdint>     // std::uint32_t
 #include <optional>     // std::optional
 #include <stdexcept>    // std::runtime_error
@@ -90,6 +91,25 @@ namespace hws::detail {
  * @return the GPU driver handle or `std::nullopt` if Level Zero is unusable (`[[nodiscard]]`)
  */
 [[nodiscard]] std::optional<ze_driver_handle_t> get_gpu_driver();
+
+/**
+ * @brief Initialize Level Zero Sysman via `zesInit`, if available.
+ * @details Level Zero loaders >= 1.19 require `zesInit` (and Sysman specific device handles) for all `zes*` calls. The function is looked up
+ *          at runtime (`dlsym`) such that binaries built against newer Level Zero headers still work with older loaders that don't export `zesInit`.
+ *          Must be called after `zeInit`. A failing `zesInit` only results in a warning.
+ * @return `true` if Sysman has been initialized via `zesInit`, `false` otherwise (old loader/headers or failure)
+ */
+bool init_sysman();
+
+/**
+ * @brief Get the Sysman device handle (`zes_device_handle_t`) matching the core device handle @p core_device.
+ * @details If Sysman has been initialized via init_sysman(), the handle is looked up using `zesDriverGet`/`zesDeviceGet` and matched by UUID (falling back to
+ *          the index @p device_id with a warning). Otherwise (old loader/headers), the core handle is reused, which is the behavior of older Level Zero versions.
+ * @param[in] core_device the core Level Zero device handle
+ * @param[in] device_id the index of the device
+ * @return the Sysman device handle (`[[nodiscard]]`)
+ */
+[[nodiscard]] zes_device_handle_t get_sysman_device(ze_device_handle_t core_device, std::size_t device_id);
 
 /**
  * @brief Get the number of visible Intel GPU devices. Returns 0 (after a warning) if Level Zero is unusable, see get_gpu_driver().

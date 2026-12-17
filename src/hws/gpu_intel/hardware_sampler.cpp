@@ -57,6 +57,10 @@ gpu_intel_hardware_sampler::gpu_intel_hardware_sampler(const std::size_t device_
             if (errc != ZE_RESULT_SUCCESS) {
                 throw std::runtime_error{ fmt::format("Error in Level Zero function call \"zeInit\": {}", detail::to_result_string(errc)) };
             }
+            // Sysman must be initialized explicitly with loaders >= 1.19 (otherwise every zes* call returns
+            // ZE_RESULT_ERROR_UNINITIALIZED and only the "general" samples would be available); older loaders don't
+            // provide zesInit -> not fatal, see detail::init_sysman()
+            detail::init_sysman();
             initialized_ = true;
         }
     }
@@ -81,6 +85,8 @@ gpu_intel_hardware_sampler::~gpu_intel_hardware_sampler() {
 void gpu_intel_hardware_sampler::sampling_loop() {
     // get the level zero handle from the device
     ze_device_handle_t device = device_.get_impl().device;
+    // the Sysman (zes_*) device handle: with newer loaders (>= 1.19) the core ze_device_handle_t can't be used for Sysman calls
+    zes_device_handle_t sysman_device = device_.get_impl().sysman_device;
 
     // the different handles
     std::vector<zes_freq_handle_t> frequency_handles{};
@@ -114,14 +120,14 @@ void gpu_intel_hardware_sampler::sampling_loop() {
         }
 
         zes_device_properties_t zes_device_prop{};
-        if (zesDeviceGetProperties(device, &zes_device_prop) == ZE_RESULT_SUCCESS) {
+        if (zesDeviceGetProperties(sysman_device, &zes_device_prop) == ZE_RESULT_SUCCESS) {
             general_samples_.name_ = zes_device_prop.modelName;
         }
 
         std::uint32_t num_standby_domains{ 0 };
-        if (zesDeviceEnumStandbyDomains(device, &num_standby_domains, nullptr) == ZE_RESULT_SUCCESS) {
+        if (zesDeviceEnumStandbyDomains(sysman_device, &num_standby_domains, nullptr) == ZE_RESULT_SUCCESS) {
             std::vector<zes_standby_handle_t> standby_handles(num_standby_domains);
-            if (zesDeviceEnumStandbyDomains(device, &num_standby_domains, standby_handles.data()) == ZE_RESULT_SUCCESS) {
+            if (zesDeviceEnumStandbyDomains(sysman_device, &num_standby_domains, standby_handles.data()) == ZE_RESULT_SUCCESS) {
                 if (!standby_handles.empty()) {
                     // NOTE: only the first standby domain is used here
                     zes_standby_promo_mode_t mode{};
@@ -148,9 +154,9 @@ void gpu_intel_hardware_sampler::sampling_loop() {
     // retrieve initial clock related information
     if (this->sample_category_enabled(sample_category::clock)) {
         std::uint32_t num_frequency_domains{ 0 };
-        if (zesDeviceEnumFrequencyDomains(device, &num_frequency_domains, nullptr) == ZE_RESULT_SUCCESS) {
+        if (zesDeviceEnumFrequencyDomains(sysman_device, &num_frequency_domains, nullptr) == ZE_RESULT_SUCCESS) {
             frequency_handles.resize(num_frequency_domains);
-            if (zesDeviceEnumFrequencyDomains(device, &num_frequency_domains, frequency_handles.data()) == ZE_RESULT_SUCCESS) {
+            if (zesDeviceEnumFrequencyDomains(sysman_device, &num_frequency_domains, frequency_handles.data()) == ZE_RESULT_SUCCESS) {
                 for (zes_freq_handle_t handle : frequency_handles) {
                     // get frequency properties
                     zes_freq_properties_t prop{};
@@ -249,9 +255,9 @@ void gpu_intel_hardware_sampler::sampling_loop() {
     // retrieve initial power related information
     if (this->sample_category_enabled(sample_category::power)) {
         std::uint32_t num_power_domains{ 0 };
-        if (zesDeviceEnumPowerDomains(device, &num_power_domains, nullptr) == ZE_RESULT_SUCCESS) {
+        if (zesDeviceEnumPowerDomains(sysman_device, &num_power_domains, nullptr) == ZE_RESULT_SUCCESS) {
             power_handles.resize(num_power_domains);
-            if (zesDeviceEnumPowerDomains(device, &num_power_domains, power_handles.data()) == ZE_RESULT_SUCCESS) {
+            if (zesDeviceEnumPowerDomains(sysman_device, &num_power_domains, power_handles.data()) == ZE_RESULT_SUCCESS) {
                 if (!power_handles.empty()) {
                     // NOTE: only the first power domain is used here
                     // get the power measurement type
@@ -304,9 +310,9 @@ void gpu_intel_hardware_sampler::sampling_loop() {
     // retrieve initial memory related information
     if (this->sample_category_enabled(sample_category::memory)) {
         std::uint32_t num_memory_modules{ 0 };
-        if (zesDeviceEnumMemoryModules(device, &num_memory_modules, nullptr) == ZE_RESULT_SUCCESS) {
+        if (zesDeviceEnumMemoryModules(sysman_device, &num_memory_modules, nullptr) == ZE_RESULT_SUCCESS) {
             memory_handles.resize(num_memory_modules);
-            if (zesDeviceEnumMemoryModules(device, &num_memory_modules, memory_handles.data()) == ZE_RESULT_SUCCESS) {
+            if (zesDeviceEnumMemoryModules(sysman_device, &num_memory_modules, memory_handles.data()) == ZE_RESULT_SUCCESS) {
                 for (zes_mem_handle_t handle : memory_handles) {
                     zes_mem_properties_t prop{};
                     if (zesMemoryGetProperties(handle, &prop) == ZE_RESULT_SUCCESS) {
@@ -369,7 +375,7 @@ void gpu_intel_hardware_sampler::sampling_loop() {
 
                 // the maximum PCIe stats
                 zes_pci_properties_t pci_prop{};
-                if (zesDevicePciGetProperties(device, &pci_prop) == ZE_RESULT_SUCCESS) {
+                if (zesDevicePciGetProperties(sysman_device, &pci_prop) == ZE_RESULT_SUCCESS) {
                     if (pci_prop.maxSpeed.gen != -1) {
                         memory_samples_.pcie_link_generation_max_ = pci_prop.maxSpeed.gen;
                     }
@@ -383,7 +389,7 @@ void gpu_intel_hardware_sampler::sampling_loop() {
 
                 // the current PCIe stats
                 zes_pci_state_t pci_state{};
-                if (zesDevicePciGetState(device, &pci_state) == ZE_RESULT_SUCCESS) {
+                if (zesDevicePciGetState(sysman_device, &pci_state) == ZE_RESULT_SUCCESS) {
                     if (pci_state.speed.maxBandwidth != -1) {
                         memory_samples_.pcie_link_speed_ = decltype(memory_samples_.pcie_link_speed_)::value_type{ static_cast<decltype(memory_samples_.pcie_link_speed_max_)::value_type>(static_cast<double>(pci_state.speed.maxBandwidth) / 1e6) };
                     }
@@ -401,11 +407,11 @@ void gpu_intel_hardware_sampler::sampling_loop() {
     // retrieve initial temperature related information
     if (this->sample_category_enabled(sample_category::temperature)) {
         std::uint32_t num_fans{ 0 };
-        if (zesDeviceEnumFans(device, &num_fans, nullptr) == ZE_RESULT_SUCCESS) {
+        if (zesDeviceEnumFans(sysman_device, &num_fans, nullptr) == ZE_RESULT_SUCCESS) {
             temperature_samples_.num_fans_ = num_fans;
 
             fan_handles.resize(num_fans);
-            if (zesDeviceEnumFans(device, &num_fans, fan_handles.data()) == ZE_RESULT_SUCCESS) {
+            if (zesDeviceEnumFans(sysman_device, &num_fans, fan_handles.data()) == ZE_RESULT_SUCCESS) {
                 // NOTE: only the first fan handle is used here
                 if (!fan_handles.empty()) {
                     zes_fan_properties_t prop{};
@@ -424,9 +430,9 @@ void gpu_intel_hardware_sampler::sampling_loop() {
         }
 
         std::uint32_t num_psus{ 0 };
-        if (zesDeviceEnumPsus(device, &num_psus, nullptr) == ZE_RESULT_SUCCESS) {
+        if (zesDeviceEnumPsus(sysman_device, &num_psus, nullptr) == ZE_RESULT_SUCCESS) {
             psu_handles.resize(num_psus);
-            if (zesDeviceEnumPsus(device, &num_psus, psu_handles.data()) == ZE_RESULT_SUCCESS) {
+            if (zesDeviceEnumPsus(sysman_device, &num_psus, psu_handles.data()) == ZE_RESULT_SUCCESS) {
                 if (!psu_handles.empty()) {
                     // NOTE: only the first PSU is used here
                     zes_psu_state_t psu_state{};
@@ -440,9 +446,9 @@ void gpu_intel_hardware_sampler::sampling_loop() {
         }
 
         std::uint32_t num_temperature_sensors{ 0 };
-        if (zesDeviceEnumTemperatureSensors(device, &num_temperature_sensors, nullptr) == ZE_RESULT_SUCCESS) {
+        if (zesDeviceEnumTemperatureSensors(sysman_device, &num_temperature_sensors, nullptr) == ZE_RESULT_SUCCESS) {
             temperature_handles.resize(num_temperature_sensors);
-            if (zesDeviceEnumTemperatureSensors(device, &num_temperature_sensors, temperature_handles.data()) == ZE_RESULT_SUCCESS) {
+            if (zesDeviceEnumTemperatureSensors(sysman_device, &num_temperature_sensors, temperature_handles.data()) == ZE_RESULT_SUCCESS) {
                 for (zes_temp_handle_t handle : temperature_handles) {
                     zes_temp_properties_t prop{};
                     if (zesTemperatureGetProperties(handle, &prop) == ZE_RESULT_SUCCESS) {
@@ -623,7 +629,7 @@ void gpu_intel_hardware_sampler::sampling_loop() {
                 if (memory_samples_.pcie_link_speed_.has_value() || memory_samples_.num_pcie_lanes_.has_value() || memory_samples_.num_pcie_lanes_.has_value()) {
                     // the current PCIe stats
                     zes_pci_state_t pci_state{};
-                    HWS_LEVEL_ZERO_ERROR_CHECK(zesDevicePciGetState(device, &pci_state))
+                    HWS_LEVEL_ZERO_ERROR_CHECK(zesDevicePciGetState(sysman_device, &pci_state))
                     if (memory_samples_.pcie_link_speed_.has_value()) {
                         memory_samples_.pcie_link_speed_->push_back(static_cast<decltype(memory_samples_.pcie_link_speed_)::value_type::value_type>(static_cast<double>(pci_state.speed.maxBandwidth) / 1e6));
                     }

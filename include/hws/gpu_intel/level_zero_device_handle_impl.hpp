@@ -16,7 +16,8 @@
 #include "hws/gpu_intel/utility.hpp"                   // HWS_LEVEL_ZERO_ERROR_CHECK
 
 #include "fmt/format.h"         // fmt::format
-#include "level_zero/ze_api.h"  // Level Zero runtime functions
+#include "level_zero/ze_api.h"   // Level Zero runtime functions
+#include "level_zero/zes_api.h"  // Level Zero Sysman runtime functions
 
 #include <cstddef>    // std::size_t
 #include <cstdint>    // std::uint32_t
@@ -53,8 +54,8 @@ struct level_zero_device_handle::level_zero_device_handle_impl {
         HWS_LEVEL_ZERO_ERROR_CHECK(zeDeviceGet(driver, &device_count, nullptr))
 
         // check if enough GPUs have been found
-        if (driver_count <= device_id) {
-            throw std::runtime_error{ fmt::format("Found only {} GPUs, but GPU with the ID was requested!", device_count, device_id) };
+        if (device_count <= device_id) {
+            throw std::runtime_error{ fmt::format("Found only {} GPUs, but GPU with ID {} was requested!", device_count, device_id) };
         }
 
         // get the GPUs
@@ -63,12 +64,17 @@ struct level_zero_device_handle::level_zero_device_handle_impl {
 
         // save the requested device
         device = all_devices[device_id];
+
+        // get the matching Sysman device handle (falls back to the core handle if Sysman wasn't initialized via zesInit)
+        sysman_device = get_sysman_device(device, device_id);
     }
 
     /// The wrapped Level Zero driver handle.
     ze_driver_handle_t driver{};
     /// The wrapped Level Zero device handle.
     ze_device_handle_t device{};
+    /// The wrapped Level Zero Sysman device handle (used for all zes* calls).
+    zes_device_handle_t sysman_device{};
 };
 
 inline level_zero_device_handle::level_zero_device_handle(const std::size_t device_id) :
